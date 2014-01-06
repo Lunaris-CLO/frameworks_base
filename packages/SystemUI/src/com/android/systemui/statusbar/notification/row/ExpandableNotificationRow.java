@@ -42,6 +42,7 @@ import android.os.Bundle;
 import android.os.SystemProperties;
 import android.os.Trace;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.util.FloatProperty;
 import android.util.IndentingPrintWriter;
@@ -2607,7 +2608,12 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
     }
 
     public boolean isUserExpanded() {
-        return mUserExpanded;
+        if (Settings.System.getInt(mContext.getContentResolver(),
+                Settings.System.FORCE_EXPANDED_NOTIFICATIONS, 0) != 1) {
+            return mUserExpanded;
+        } else {
+            return true;
+        }
     }
 
     /**
