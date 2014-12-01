@@ -263,5 +263,6 @@ public class SystemSettingsValidators {
         VALIDATORS.put(System.QS_TILE_LABEL_SIZE, ANY_INTEGER_VALIDATOR);
         VALIDATORS.put(System.QS_TILE_SECONDARY_LABEL_SIZE, ANY_INTEGER_VALIDATOR);
         VALIDATORS.put(System.BACK_GESTURE_HEIGHT, new InclusiveIntegerRangeValidator(0, 5));
+        VALIDATORS.put(System.WAKE_WHEN_PLUGGED_OR_UNPLUGGED, BOOLEAN_VALIDATOR);
     }
 }
