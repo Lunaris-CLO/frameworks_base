@@ -36,7 +36,7 @@ import android.widget.ImageView
 import androidx.cardview.widget.CardView
 import com.android.systemui.res.R
 import kotlin.math.abs
-import com.android.internal.util.android.VibrationUtils
+import com.android.internal.util.tenx.VibrationUtils
 
 interface UserInteractionListener {
     fun onUserInteractionEnd()
