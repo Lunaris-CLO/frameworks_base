@@ -61,6 +61,8 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel> 
     private final Provider<Boolean> mUsingCollapsedLandscapeMediaProvider;
 
     private final MediaCarouselInteractor mMediaCarouselInteractor;
+    
+    private final TunerService mTunerService;
 
     private final BrightnessController mBrightnessController;
     private final TunerService mTunerService;
@@ -72,7 +74,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel> 
     private final boolean mSceneContainerEnabled;
 
     @Inject
-    QuickQSPanelController(QuickQSPanel view, QSHost qsHost,
+    QuickQSPanelController(QuickQSPanel view, QSHost qsHost, TunerService tunerService,
             QSCustomizerController qsCustomizerController,
             @Named(QS_USING_MEDIA_PLAYER) boolean usingMediaPlayer,
             @Named(QUICK_QS_PANEL) MediaHost mediaHost,
@@ -139,6 +141,10 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel> 
         mTunerService.addTunable(mView, QSPanel.QS_BRIGHTNESS_SLIDER_POSITION);
         mTunerService.addTunable(mView, QSPanel.QS_SHOW_AUTO_BRIGHTNESS);
         mTunerService.addTunable(mView, QSPanel.QS_SHOW_BRIGHTNESS_SLIDER);
+
+        mTunerService.addTunable(mView, QSPanel.QS_TILE_ANIMATION_STYLE);
+        mTunerService.addTunable(mView, QSPanel.QS_TILE_ANIMATION_DURATION);
+        mTunerService.addTunable(mView, QSPanel.QS_TILE_ANIMATION_INTERPOLATOR);
 
         mView.setBrightnessRunnable(() -> {
             mView.updateResources();
