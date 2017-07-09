@@ -61,4 +61,7 @@
 
     <!-- GameSpace -->
     <java-symbol type="string" name="gamespace_new_game_added" />
+
+     <!-- Sensor block -->
+     <java-symbol type="array" name="config_blockPackagesSensorDrain" />
 </resources>
