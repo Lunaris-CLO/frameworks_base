@@ -54,4 +54,7 @@
     <!-- Now bar -->
     <string name="nowbar_no_media">No media playing</string>
     <string name="nowbar_unknown_title">Unknown title</string>
+
+    <!-- CPUInfo tile -->
+    <string name="quick_settings_cpuinfo_label">CPU Info</string>
 </resources>
