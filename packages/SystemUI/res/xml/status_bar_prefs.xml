@@ -116,11 +116,6 @@
 
     <!-- secure -->
 
-    <com.android.systemui.tuner.StatusBarSwitch
-        android:icon="@drawable/ic_statusbar_clock"
-        android:key="clock"
-        android:title="@string/clock" />
-
     <SwitchPreferenceCompat
         android:key="show_fourg"
         android:title="@string/show_fourg_icon_title"
