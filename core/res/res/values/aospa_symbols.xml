@@ -130,4 +130,9 @@
     <java-symbol type="style" name="Animation.Toast.SlideLeftRight" />
     <java-symbol type="style" name="Animation.Toast.Rotate" />
 
+    <!-- Powermenu animations -->
+    <java-symbol type="style" name="GlobalActionsAnimation" />
+    <java-symbol type="style" name="GlobalActionsAnimationTop" />
+    <java-symbol type="style" name="GlobalActionsAnimationEnter" />
+
 </resources>
