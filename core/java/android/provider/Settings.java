@@ -7667,6 +7667,10 @@ public final class Settings {
          */
         public static final String BATTERY_LEVEL_COLORS = "battery_level_colors";
 
+	/**
+	 * Whether to show charging animation
+         * @hide                                                                                                   */                                                                                                       public static final String CHARGING_ANIMATION = "charging_animation";
+
         /**
          * These are all public system settings
          *
