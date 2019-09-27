@@ -16,12 +16,21 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
-   <!-- Charging info current divider, if needed -->
-    <integer name="config_currentInfoDivider" translatable="false">1000</integer>
+     <!-- Charging info current divider, if needed -->
+     <integer name="config_currentInfoDivider" translatable="false">1000</integer>
 
-    <!-- Udfps vendor code -->
-    <integer name="config_udfpsVendorCode">0</integer>
+     <!-- Udfps vendor code -->
+     <integer name="config_udfpsVendorCode">0</integer>
 
-    <!-- Whether to disable Smart Pixels on UDFPS -->
-    <bool name="config_udfps_sensor_support">true</bool>
+     <!-- Whether to disable Smart Pixels on UDFPS -->
+     <bool name="config_udfps_sensor_support">true</bool>
+
+     <!-- The CPU temperature sensor path, defaults to empty -->
+     <string name="config_cpuTempSensor" translatable="false">/sys/class/thermal/thermal_zone0/temp</string>
+
+     <!-- The CPU temperature divider, if needed -->
+     <integer name="config_cpuTempDivider" translatable="false">1</integer>
+
+     <!-- The CPUs to display in CPUInfoService view -->
+     <string name="config_displayCpus" translatable="false"></string>
 </resources>
