@@ -114,11 +114,6 @@
         android:title="@string/status_bar_nfc"
         android:icon="@drawable/ic_statusbar_nfc" />
 
-    <com.android.systemui.tuner.StatusBarSwitch
-        android:icon="@*android:drawable/ic_battery"
-        android:key="battery"
-        android:title="@string/battery" />
-
     <!-- secure -->
 
     <com.android.systemui.tuner.StatusBarSwitch
