@@ -13181,6 +13181,12 @@ public final class Settings {
         public static final String AMBIENT_MUSIC_TICKER_USE_ANIMATION = "ambient_music_ticker_use_animation";
 
         /**
+         * Whether to use black theme for dark mode
+         * @hide
+         */
+        public static final String BERRY_BLACK_THEME = "berry_black_theme";
+
+        /**
          * Keys we no longer back up under the current schema, but want to continue to
          * process when restoring historical backup datasets.
          *
