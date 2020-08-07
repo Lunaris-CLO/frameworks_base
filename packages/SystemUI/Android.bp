@@ -526,6 +526,7 @@ android_library {
         "device_policy_aconfig_flags_lib",
         "bcsmartspace-google",
         "FadingEdgeLayoutLib",
+        "VendorSupport-preference",
     ],
     manifest: "AndroidManifest.xml",
     libs: [

@@ -116,4 +116,10 @@
     <!-- Lyric -->
     <dimen name="lyric_icon_margin_end">4dp</dimen>
     <dimen name="lyric_padding_end">4dp</dimen>
+
+    <!-- Media Card -->
+    <dimen name="volume_media_card_height">150dip</dimen>
+    <dimen name="volume_dialog_card_media_size">135dp</dimen>
+    <dimen name="volume_dialog_slider_margin_bottom">-12.5dp</dimen>
+    <dimen name="volume_dialog_media_elevation">9dp</dimen>
 </resources>
