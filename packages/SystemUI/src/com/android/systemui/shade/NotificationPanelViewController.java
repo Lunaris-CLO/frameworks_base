@@ -297,6 +297,8 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
     private static final String COUNTER_PANEL_OPEN_PEEK = "panel_open_peek";
     private static final String QS_HAPTICS_INTENSITY =
             "system:" + "qs_haptics_intensity";
+    private static final String NOTIFICATION_MATERIAL_DISMISS =
+            "system:" + Settings.System.NOTIFICATION_MATERIAL_DISMISS;
 
     private static final Rect M_DUMMY_DIRTY_RECT = new Rect(0, 0, 1, 1);
     private static final Rect EMPTY_RECT = new Rect();
@@ -649,6 +651,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
 
     private int mQsHapticsIntensity;
     private boolean mBlockedGesturalNavigation = false;
+    private boolean mShowDimissButton;
 
     private final SplitShadeStateController mSplitShadeStateController;
     private final Runnable mFlingCollapseRunnable = () -> fling(0, false /* expand */,
@@ -3274,7 +3277,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
 
     private boolean isPanelVisibleBecauseOfHeadsUp() {
         boolean headsUpVisible = NotificationsHeadsUpRefactor.isEnabled() ? mHeadsUpVisible
-                : (mHeadsUpManager.hasPinnedHeadsUp() || mHeadsUpAnimatingAway);
+                : mHeadsUpManager != null && (mHeadsUpManager.hasPinnedHeadsUp() || mHeadsUpAnimatingAway);
         return headsUpVisible && mBarState == StatusBarState.SHADE;
     }
 
@@ -4141,7 +4144,8 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
         return mExpandedHeight;
     }
 
-    float getExpandedFraction() {
+    @Override
+    public float getExpandedFraction() {
         return mExpandedFraction;
     }
 
@@ -4775,6 +4779,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
                     mDoubleTapToSleepObserver);
             mDoubleTapToSleepObserver.onChange(true);
             mTunerService.addTunable(this, QS_HAPTICS_INTENSITY);
+            mTunerService.addTunable(this, NOTIFICATION_MATERIAL_DISMISS);
             // Theme might have changed between inflating this view and attaching it to the
             // window, so
             // force a call to onThemeChanged
@@ -4801,6 +4806,11 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
             switch (key) {
                 case QS_HAPTICS_INTENSITY:
                     mQsHapticsIntensity = TunerService.parseInteger(newValue, 1);
+                    break;
+                case NOTIFICATION_MATERIAL_DISMISS:
+                    mShowDimissButton =
+                            TunerService.parseIntegerSwitch(newValue, false);
+                    updateDismissAllVisibility();
                     break;
                 default:
                     break;
@@ -5454,6 +5464,17 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
         @Override
         public void startExpand(float x, float y, boolean startTracking, float expandedHeight) {
             startExpandMotion(x, y, startTracking, expandedHeight);
+        }
+    }
+
+    public void updateDismissAllVisibility() {
+        if (mCentralSurfaces == null) return;
+
+        if (mShowDimissButton && mBarState != StatusBarState.KEYGUARD && !isFullyCollapsed()
+                && !isPanelVisibleBecauseOfHeadsUp()) {
+            mCentralSurfaces.updateDismissAllVisibility(true);
+        } else {
+            mCentralSurfaces.updateDismissAllVisibility(false);
         }
     }
 
