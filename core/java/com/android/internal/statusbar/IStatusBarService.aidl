@@ -249,4 +249,6 @@ interface IStatusBarService
      * Kill App
      */
     void killForegroundApp();
+    
+    void screenPinningStateChanged(boolean enabled);
 }
