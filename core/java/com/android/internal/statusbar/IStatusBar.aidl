@@ -412,4 +412,7 @@ oneway interface IStatusBar
      * Kill App
      */
     void killForegroundApp();
+    
+    void screenPinningStateChanged(boolean enabled);
+    void leftInLandscapeChanged(boolean isLeft);
 }
