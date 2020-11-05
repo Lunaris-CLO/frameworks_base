@@ -185,7 +185,7 @@ public class ScreenMediaRecorder extends MediaProjection.Callback {
         if (!mHEVC) {
             mMediaRecorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
             mMediaRecorder.setVideoEncodingProfileLevel(
-                    MediaCodecInfo.CodecProfileLevel.AVCProfileHigh,
+                    MediaCodecInfo.CodecProfileLevel.AVCProfileMain,
                     mLowQuality ? MediaCodecInfo.CodecProfileLevel.AVCLevel32
                     : getAvcProfileLevelCodeByName(mAvcProfileLevel));
         } else {
