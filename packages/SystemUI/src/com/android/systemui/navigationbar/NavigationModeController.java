@@ -138,7 +138,7 @@ public class NavigationModeController implements Dumpable {
         });
 
         mSystemSettings = systemSettings;
-        mSystemSettings.registerContentObserverForUser(
+        mSystemSettings.registerContentObserverForUserSync(
             Settings.System.BACK_GESTURE_HEIGHT,
             new ContentObserver(mainHandler) {
                 @Override

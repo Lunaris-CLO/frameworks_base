@@ -48,6 +48,9 @@ public interface NavigationEdgeBackPlugin extends Plugin {
     /** Specifies if the edge haptic intensity for back gesture. */
     default void setEdgeHapticIntensity(int edgeHapticIntensity) {}
 
+    /** Specifies if the arrow animation is shown for back gesture. */
+    default void setBackArrowVisibility(boolean backArrowVisibility) {}
+
     /** Sets the base LayoutParams for the UI. */
     void setLayoutParams(WindowManager.LayoutParams layoutParams);
 
