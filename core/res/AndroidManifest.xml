@@ -906,6 +906,9 @@
 
     <!-- Pocket Mode -->
     <protected-broadcast android:name="org.rising.server.action.POCKET_STATE_CHANGED" />
+    
+    <!-- Sleep Mode -->
+    <protected-broadcast android:name="android.intent.action.SLEEP_MODE_TURN_OFF" />
 
     <!-- ====================================================================== -->
     <!--                          RUNTIME PERMISSIONS                           -->
