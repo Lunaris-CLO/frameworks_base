@@ -21,4 +21,7 @@
 
     <!-- QS Widgets -->
     <string name="no_media_playing">Not Playing</string>
+    
+    <!-- Sleep Mode -->
+    <string name="quick_settings_sleep_mode_label">Sleep Mode</string>
 </resources>
