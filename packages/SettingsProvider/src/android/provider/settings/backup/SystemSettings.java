@@ -122,7 +122,8 @@ public class SystemSettings {
                 Settings.System.QS_TILE_LABEL_SIZE,
                 Settings.System.QS_TILE_SECONDARY_LABEL_SIZE,
                 Settings.System.BACK_GESTURE_HEIGHT,
-		        Settings.System.TOAST_ANIMATION
+		        Settings.System.TOAST_ANIMATION,
+                Settings.System.BATTERY_LEVEL_COLORS
         ));
         if (Flags.backUpSmoothDisplayAndForcePeakRefreshRate()) {
             settings.add(Settings.System.PEAK_REFRESH_RATE);
