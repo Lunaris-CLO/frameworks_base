@@ -255,7 +255,7 @@ public class LauncherAppsService extends SystemService {
         private final RemoteCallbackList<IDumpCallback> mDumpCallbacks =
                 new RemoteCallbackList<>();
 
-        private final AppLockManagerServiceInternal mAppLockManagerInternal;
+        private AppLockManagerServiceInternal mAppLockManagerInternal;
 
         public LauncherAppsImpl(Context context) {
             mContext = context;
@@ -1002,9 +1002,16 @@ public class LauncherAppsService extends SystemService {
             return List.of(applicationInfo);
         }
 
+        private AppLockManagerServiceInternal getAppLockManagerService() {
+            if (mAppLockManagerInternal == null) {
+                mAppLockManagerInternal = LocalServices.getService(AppLockManagerServiceInternal.class);
+            }
+            return mAppLockManagerInternal;
+        }
+
         private List<LauncherActivityInfoInternal> queryIntentLauncherActivities(
                 Intent intent, int callingUid, UserHandle user) {
-            final Set<String> hiddenApps = mAppLockManagerInternal.getHiddenPackages(user.getIdentifier());
+            final Set<String> hiddenApps = getAppLockManagerService().getHiddenPackages(user.getIdentifier());
             final List<ResolveInfo> apps = mPackageManagerInternal.queryIntentActivities(intent,
                     intent.resolveTypeIfNeeded(mContext.getContentResolver()),
                     PackageManager.MATCH_DIRECT_BOOT_AWARE
