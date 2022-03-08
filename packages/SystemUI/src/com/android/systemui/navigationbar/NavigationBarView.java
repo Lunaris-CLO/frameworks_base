@@ -94,6 +94,7 @@ import com.android.systemui.statusbar.phone.AutoHideController;
 import com.android.systemui.statusbar.phone.CentralSurfaces;
 import com.android.systemui.statusbar.phone.LightBarTransitionsController;
 import com.android.systemui.statusbar.policy.Offset;
+import com.android.systemui.tuner.TunerService;
 import com.android.wm.shell.back.BackAnimation;
 import com.android.wm.shell.pip.Pip;
 
@@ -104,10 +105,14 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /** */
-public class NavigationBarView extends FrameLayout implements NavigationModeController.ModeChangedListener {
+public class NavigationBarView extends FrameLayout 
+        implements NavigationModeController.ModeChangedListener, TunerService.Tunable {
 
     final static boolean DEBUG = false;
     final static String TAG = "NavBarView";
+
+    private static final String NAVBAR_STYLE =
+            "system:" + Settings.System.NAVBAR_STYLE;
 
     final static boolean ALTERNATE_CAR_MODE_UI = false;
 
@@ -170,6 +175,7 @@ public class NavigationBarView extends FrameLayout implements NavigationModeCont
     private RotationButtonController mRotationButtonController;
 
     private boolean mHomeHandleForceHidden;
+    private TunerService mTunerService;
 
     /**
      * Helper that is responsible for showing the right toast when a disallowed activity operation
@@ -348,6 +354,7 @@ public class NavigationBarView extends FrameLayout implements NavigationModeCont
 
         final NavigationModeController controller = Dependency.get(NavigationModeController.class);
         controller.addListener(this);
+        mTunerService = Dependency.get(TunerService.class);
     }
 
     public void setEdgeBackGestureHandler(EdgeBackGestureHandler edgeBackGestureHandler) {
@@ -1154,6 +1161,7 @@ public class NavigationBarView extends FrameLayout implements NavigationModeCont
         super.onAttachedToWindow();
         requestApplyInsets();
         reorient();
+        mTunerService.addTunable(this, NAVBAR_STYLE);
         if (mRotationButtonController != null) {
             mRotationButtonController.registerListeners(false /* registerRotationWatcher */);
         }
@@ -1171,6 +1179,7 @@ public class NavigationBarView extends FrameLayout implements NavigationModeCont
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        mTunerService.removeTunable(this);
         for (int i = 0; i < mButtonDispatchers.size(); ++i) {
             mButtonDispatchers.valueAt(i).onDestroy();
         }
@@ -1182,6 +1191,13 @@ public class NavigationBarView extends FrameLayout implements NavigationModeCont
             mViewCaptureCloseable.close();
         }
         mCustomSettingsObserver.stop();
+    }
+
+    @Override
+    public void onTuningChanged(String key, String newValue) {
+        if (NAVBAR_STYLE.equals(key)) {
+            reloadNavIcons();
+        }
     }
 
     void dump(PrintWriter pw) {
