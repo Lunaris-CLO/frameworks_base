@@ -118,7 +118,8 @@ public class SystemSettings {
                 Settings.System.NOTIFICATION_COOLDOWN_VIBRATE_UNLOCKED,
                 Settings.System.NETWORK_TRAFFIC_STATE,
                 Settings.System.NETWORK_TRAFFIC_AUTOHIDE_THRESHOLD,
-                Settings.System.HAPTIC_ON_SLIDER
+                Settings.System.HAPTIC_ON_SLIDER,
+                Settings.System.QS_TILE_LABEL_SIZE
         ));
         if (Flags.backUpSmoothDisplayAndForcePeakRefreshRate()) {
             settings.add(Settings.System.PEAK_REFRESH_RATE);
