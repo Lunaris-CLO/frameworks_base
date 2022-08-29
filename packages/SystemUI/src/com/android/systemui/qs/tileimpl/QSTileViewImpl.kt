@@ -62,7 +62,6 @@ import com.android.app.animation.Interpolators
 import com.android.app.tracing.traceSection
 import com.android.settingslib.Utils
 import com.android.systemui.Flags
-import com.android.systemui.FontSizeUtils
 import com.android.systemui.animation.Expandable
 import com.android.systemui.animation.LaunchableView
 import com.android.systemui.animation.LaunchableViewDelegate
@@ -281,6 +280,7 @@ constructor(
     private var vertical = false
     private var forceHideCheveron = true
     private var labelHide = false
+    private var labelSize = 14f
 
     init {
         val typedValue = TypedValue()
@@ -293,6 +293,7 @@ constructor(
         setId(generateViewId())
         vertical = QSLayoutUtils.getQSTileVerticalLayout(context)
         labelHide = QSLayoutUtils.getQSTileLabelHide(context)
+        labelSize = QSLayoutUtils.getQSTileLabelSize(context)
         forceHideCheveron = vertical || labelHide
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         clipChildren = false
@@ -356,7 +357,6 @@ constructor(
     }
 
     fun updateResources() {
-        val labelSize = if (isA11Style) 12f else 14f
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
         secondaryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
 
