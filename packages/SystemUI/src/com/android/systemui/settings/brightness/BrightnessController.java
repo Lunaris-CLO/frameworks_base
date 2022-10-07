@@ -101,6 +101,7 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
     private final DisplayTracker.Callback mBrightnessListener = new DisplayTracker.Callback() {
         @Override
         public void onDisplayChanged(int displayId) {
+            if (mUserChangedBrightness) return;
             mBackgroundHandler.post(mUpdateSliderRunnable);
         }
     };
@@ -121,6 +122,7 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
     private static final VibrationEffect BRIGHTNESS_SLIDER_HAPTIC =
             VibrationEffect.get(VibrationEffect.EFFECT_TICK);
     private int mBrightnessSliderHaptic;
+    private boolean mUserChangedBrightness;
 
     @Override
     public void setMirror(@Nullable MirrorController controller) {
@@ -375,6 +377,7 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
                     BrightnessSynchronizer.brightnessFloatToInt(valFloat));
 
         }
+        mUserChangedBrightness = tracking && !stopTracking;
         setBrightness(valFloat);
 
         // Give haptic feedback only if brightness is changed manually
