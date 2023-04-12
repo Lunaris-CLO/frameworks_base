@@ -61,6 +61,7 @@ import androidx.core.graphics.drawable.updateBounds
 import com.android.app.animation.Interpolators
 import com.android.app.tracing.traceSection
 import com.android.settingslib.Utils
+import com.android.systemui.FontSizeUtils
 import com.android.systemui.Flags
 import com.android.systemui.animation.Expandable
 import com.android.systemui.animation.LaunchableView
@@ -357,8 +358,8 @@ constructor(
     }
 
     fun updateResources() {
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
-        secondaryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
+        FontSizeUtils.updateFontSize(label, R.dimen.qs_tile_text_size)
+        FontSizeUtils.updateFontSize(secondaryLabel, R.dimen.qs_tile_secondary_label_text_size)
 
         if (isA11Style) {
             updateA11StyleResources()
@@ -1126,9 +1127,9 @@ constructor(
             state == Tile.STATE_ACTIVE -> 
                 if(qsPanelStyle == 1 || qsPanelStyle == 2 || qsPanelStyle == 10) 
                     colorActive
-                else if(qsPanelStyle == 3) 
+                else if(qsPanelStyle == 3)
                     colorSecondaryLabelActiveRandom
-                else if(qsPanelStyle == 4 || qsPanelStyle == 6 || qsPanelStyle == 8 || qsPanelStyle == 9)   
+                else if(qsPanelStyle == 4 || qsPanelStyle == 6 || qsPanelStyle == 8 || qsPanelStyle == 9)
                     colorActiveSurround
                 else colorSecondaryLabelActive
             state == Tile.STATE_INACTIVE -> colorSecondaryLabelInactive
