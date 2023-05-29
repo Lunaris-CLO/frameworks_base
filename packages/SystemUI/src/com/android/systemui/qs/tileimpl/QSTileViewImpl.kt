@@ -282,6 +282,7 @@ constructor(
     private var forceHideCheveron = true
     private var labelHide = false
    private var labelSize = 15f
+   private var secondaryLabelSize = 13f
 
     init {
         val typedValue = TypedValue()
@@ -295,6 +296,7 @@ constructor(
         vertical = QSLayoutUtils.getQSTileVerticalLayout(context)
         labelHide = QSLayoutUtils.getQSTileLabelHide(context)
         labelSize = QSLayoutUtils.getQSTileLabelSize(context)
+        secondaryLabelSize = QSLayoutUtils.getQSTileSecondaryLabelSize(context)
         forceHideCheveron = vertical || labelHide
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         clipChildren = false
@@ -358,8 +360,9 @@ constructor(
     }
 
     fun updateResources() {
-        FontSizeUtils.updateFontSize(label, R.dimen.qs_tile_text_size)
-        FontSizeUtils.updateFontSize(secondaryLabel, R.dimen.qs_tile_secondary_label_text_size)
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
+        secondaryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, secondaryLabelSize)
+
 
         if (isA11Style) {
             updateA11StyleResources()
