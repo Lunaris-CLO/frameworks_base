@@ -121,6 +121,7 @@ open class SeekBarObserver(
         holder.seekBar.isEnabled = data.seekAvailable
         progressDrawable?.animate =
             data.playing && !data.scrubbing && animationEnabled && data.listening
+            && data.enableSquiggle
         progressDrawable?.transitionEnabled = !data.seekAvailable
 
         if (holder.seekBar.maxHeight != seekBarEnabledMaxHeight) {
