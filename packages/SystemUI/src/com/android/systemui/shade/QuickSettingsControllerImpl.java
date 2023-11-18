@@ -1084,7 +1084,10 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         mShadeHeaderController.setShadeExpandedFraction(shadeExpandedFraction);
         mShadeHeaderController.setQsExpandedFraction(qsExpansionFraction);
         mShadeHeaderController.setQsVisible(mVisible);
-        mPanelViewControllerLazy.get().updateDismissAllVisibility();
+
+	var panelViewController = mPanelViewControllerLazy.get();
+        panelViewController.updateDismissAllVisibility();
+        panelViewController.updateIslandVisibility();
 
         // Update the light bar
         mLightBarController.setQsExpanded(mFullyExpanded);
