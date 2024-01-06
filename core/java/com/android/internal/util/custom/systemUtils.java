@@ -29,6 +29,7 @@ import android.app.IActivityManager;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.ActivityThread;
+import android.app.role.RoleManager;
 import android.os.AsyncTask;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -78,6 +79,8 @@ import android.view.WindowManagerGlobal;
 import android.widget.Toast;
 import android.util.DisplayMetrics;
 import android.text.TextUtils;
+
+import com.android.internal.util.CollectionUtils;
 
 import com.android.internal.notification.SystemNotificationChannels;
 import com.android.internal.statusbar.IStatusBarService;
@@ -621,5 +624,19 @@ public class systemUtils {
     // Check to see if device supports an alterative ambient display package
     public static boolean hasAltAmbientDisplay(Context context) {
         return context.getResources().getBoolean(com.android.internal.R.bool.config_alt_ambient_display);
+    }
+
+    public static String getDefaultLauncher(Context context) {
+        final RoleManager roleManager = context.getSystemService(RoleManager.class);
+        final String packageName = CollectionUtils.firstOrNull(
+                roleManager.getRoleHolders(RoleManager.ROLE_HOME));
+        return packageName != null ? packageName : "";
+    }
+
+    public static void forceStopDefaultLauncher(Context context) {
+        final ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+        try {
+            activityManager.forceStopPackageAsUser(getDefaultLauncher(context), UserHandle.USER_CURRENT);
+        } catch (Exception ignored) {}
     }
 }
