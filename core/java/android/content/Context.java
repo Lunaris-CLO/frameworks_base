@@ -4278,6 +4278,7 @@ public abstract class Context {
             SECURITY_STATE_SERVICE,
            //@hide: ECM_ENHANCED_CONFIRMATION_SERVICE,
             CONTACT_KEYS_SERVICE,
+            REFRESH_RATE_MANAGER_SERVICE,
 
     })
     @Retention(RetentionPolicy.SOURCE)
@@ -6649,6 +6650,16 @@ public abstract class Context {
             com.android.server.telecom.flags.Flags.FLAG_TELECOM_MAINLINE_BLOCKED_NUMBERS_MANAGER)
     @SystemApi
     public static final String BLOCKED_NUMBERS_SERVICE = "blocked_numbers";
+
+    /**Add commentMore actions
+     * Use with {@link #getSystemService(String)} to retrieve a
+     * {@link org.derpfest.display.RefreshRateManager} for managing display refresh rate.
+     *
+     * @hide
+     * @see #getSystemService
+     * @see org.derpfest.display.RefreshRateManager
+     */
+    public static final String REFRESH_RATE_MANAGER_SERVICE = "refresh_rate_ext";
 
     /**
      * Determine whether the given permission is allowed for a particular
