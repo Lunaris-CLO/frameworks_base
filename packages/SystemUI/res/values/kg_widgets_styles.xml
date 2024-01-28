@@ -23,4 +23,10 @@
 		<item name="cornerFamily">rounded</item>
 		<item name="cornerSize">100dp</item>
 	</style>
+
+    <style name="TextAppearance.Notifications.reTicker2" parent="@style/TextAppearance.QS">
+        <item name="android:textSize">12dp</item>
+        <item name="android:textColor">#ffffffff</item>
+        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+    </style>
 </resources>

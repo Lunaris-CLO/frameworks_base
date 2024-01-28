@@ -1,0 +1,79 @@
+/*
+ * Copyright (C) 2021 Ancient OS
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+ package com.android.systemui.nabilaba;
+
+ import android.content.BroadcastReceiver;
+ import android.content.Context;
+ import android.content.Intent;
+ import android.content.IntentFilter;
+ import android.content.ContentResolver;
+ import android.content.res.Resources;
+ import android.database.ContentObserver;
+ import android.os.Handler;
+ import android.os.UserHandle;
+ import android.os.BatteryManager;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ import android.widget.TextView;
+ 
+ import com.android.systemui.R;
+ 
+ public class batterystatus extends textstatusbar {
+ 
+     public batterystatus(Context c, AttributeSet a) {
+         super(c, a);
+         final Handler h = new Handler(); 
+         final Runnable r = new Runnable() {
+           public void run() {
+             getContext().registerReceiver(nabil_aba_status, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+             h.postDelayed(this, 1000);
+             }
+         };
+         h.postDelayed(r, 1000);
+     }
+ 
+     public int getBatteryChargingCus() {
+         return Settings.System.getIntForUser(getContext().getContentResolver(),
+                 "CHARGING_INDI_TEXTBG", 0,
+                 UserHandle.USER_CURRENT);
+     }
+ 
+     private BroadcastReceiver nabil_aba_status = new BroadcastReceiver() {
+         @Override
+         public void onReceive(Context context, Intent intent) {
+             int mgetBatteryChargingCus = getBatteryChargingCus();
+             int deviceStatus = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1); 
+             if (mgetBatteryChargingCus == 1) {
+             
+                 if (deviceStatus == BatteryManager.BATTERY_STATUS_CHARGING) {
+                 setText(" CHARGING "); 
+                 } if (deviceStatus == BatteryManager.BATTERY_STATUS_DISCHARGING) {
+                 setText("");
+                 } if (deviceStatus == BatteryManager.BATTERY_STATUS_FULL) {
+                 setText(" FULL ");
+                 } if (deviceStatus == BatteryManager.BATTERY_STATUS_UNKNOWN) {
+                 setText(" UNKNOWN ");
+                 } if (deviceStatus == BatteryManager.BATTERY_STATUS_NOT_CHARGING) {
+                 setText("");
+                 }
+             } else {
+                 setText("");
+             }
+         }
+     };
+ 
+ }

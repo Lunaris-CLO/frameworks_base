@@ -31,6 +31,7 @@ import android.content.pm.ProviderInfo;
 import android.content.res.Resources;
 import android.content.res.Resources.NotFoundException;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.database.Cursor;
 import android.graphics.Typeface;
 import android.graphics.Path;
@@ -45,6 +46,8 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.TypedValue;
+import java.util.Random;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -55,6 +58,9 @@ import java.util.Comparator;
 import java.util.List;
 
 public class ThemeUtils {
+
+    public static final int transColor = 0x00FFFFFF;
+    public static final int transValue = 24;
 
     public static final String TAG = "ThemeUtils";
 
@@ -158,6 +164,35 @@ public class ThemeUtils {
                     object.toString(), UserHandle.USER_CURRENT);
         } catch (JSONException e) {
             Log.e(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e);
+        }
+    }
+
+    public static int getRandomColor(Context context) {
+        final Random random = new Random();
+        // This is the base color which will be mixed with the generated one
+        final int color = isThemeDark(context) ? transColor : Color.GRAY;
+        final int red = Color.red(color);
+        final int green = Color.green(color);
+        final int blue = Color.blue(color);
+        final int r = (red + random.nextInt(256)) / 2;
+        final int g = (green + random.nextInt(256)) / 2;
+        final int b = (blue + random.nextInt(256)) / 2;
+        return Color.rgb(r, g, b);
+    }
+    
+    public static int getLightDarkColor(Context context, int lightColor, int darkColor) {
+        Resources res = context.getResources();
+        return !isThemeDark(context) ? res.getColor(lightColor) : res.getColor(darkColor);
+    }
+
+    private static Boolean isThemeDark(Context context) {
+        switch (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) {
+            case Configuration.UI_MODE_NIGHT_YES:
+                return true;
+            case Configuration.UI_MODE_NIGHT_NO:
+                return false;
+            default:
+                return false;
         }
     }
 

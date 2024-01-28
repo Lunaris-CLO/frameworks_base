@@ -191,6 +191,69 @@
         />
     </com.android.keyguard.AlphaOptimizedLinearLayout>
 
+    <com.android.systemui.idc.AncientSBCharging
+            android:gravity="center"
+            android:layout_gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/ancient_sb_car_gravity"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"> 
+
+        <LinearLayout
+            android:id="@+id/ancient_sb_car"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_gravity="center_vertical"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"> 
+
+            <com.android.systemui.idc.BatteryTickerPersen
+                android:id="@+id/ancient_sb_cartext_persen"
+                android:layout_marginLeft="12dp"
+                android:layout_marginRight="0dp"
+                android:paddingLeft="12dp"
+                android:gravity="center"
+                android:layout_gravity="center_vertical"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:scrollHorizontally="true"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:textAppearance="@style/TextAppearance.Notifications.reTicker2"/>
+
+            <com.android.systemui.idc.BatteryTicker
+                android:id="@+id/ancient_sb_cartext"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="12dp"
+                android:paddingRight="12dp"
+                android:paddingLeft="15dp"
+                android:gravity="center"
+                android:layout_gravity="center_vertical"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:scrollHorizontally="true"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:textAppearance="@style/TextAppearance.Notifications.reTicker2"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
+        
+    </com.android.systemui.idc.AncientSBCharging>
+
     <com.android.systemui.tenx.batterybar.BatteryBarController
         android:id="@+id/battery_bar"
         android:layout_width="match_parent"
