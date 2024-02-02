@@ -7137,6 +7137,11 @@ public final class Settings {
          public static final String ISLAND_NOTIFICATION = "island_notification";
 
         /**
+         * @hide
+         */
+        public static final String ISLAND_NOTIFICATION_NOW_PLAYING = "island_notification_now_playing";
+
+        /**
          * Clock font size
          * @hide
          */
