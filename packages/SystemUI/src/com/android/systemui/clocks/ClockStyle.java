@@ -44,10 +44,11 @@ public class ClockStyle extends RelativeLayout implements TunerService.Tunable {
             R.layout.keyguard_clock_simple,
             R.layout.keyguard_clock_miui,
             R.layout.keyguard_clock_ide,
-            R.layout.keyguard_clock_label
+            R.layout.keyguard_clock_label,
+            R.layout.keyguard_clock_ios
     };
 
-    private final static int[] mCenterClocks = {2, 3, 5};
+    private final static int[] mCenterClocks = {2, 3, 5, 7};
 
     private static final int DEFAULT_STYLE = 0; // Disabled
     public static final String CLOCK_STYLE_KEY = "clock_style";
