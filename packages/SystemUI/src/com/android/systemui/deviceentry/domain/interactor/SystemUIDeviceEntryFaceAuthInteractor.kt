@@ -20,6 +20,7 @@ import android.app.trust.TrustManager
 import android.content.Context
 import android.hardware.biometrics.BiometricFaceConstants
 import android.hardware.biometrics.BiometricSourceType
+import android.provider.Settings
 import com.android.keyguard.KeyguardUpdateMonitor
 import com.android.systemui.biometrics.data.repository.FacePropertyRepository
 import com.android.systemui.biometrics.shared.model.LockoutMode
@@ -95,6 +96,14 @@ constructor(
     private val listeners: MutableList<FaceAuthenticationListener> = mutableListOf()
     
     private var isDeviceInPocket = false
+
+    private fun shouldDisableLockOut(): Boolean {
+        return Settings.System.getInt(
+                context.getContentResolver(),
+                Settings.System.FACE_LOCKOUT,
+                0
+            ) == 1
+    }
 
     override fun start() {
         // Todo(b/310594096): there is a dependency cycle introduced by the repository depending on
@@ -294,7 +303,7 @@ constructor(
 
     private fun runFaceAuth(uiEvent: FaceAuthUiEvent, fallbackToDetect: Boolean) {
         if (isDeviceInPocket) return
-        if (repository.isLockedOut.value) {
+        if (repository.isLockedOut.value && !shouldDisableLockOut()) {
             faceAuthenticationStatusOverride.value =
                 ErrorFaceAuthenticationStatus(
                     BiometricFaceConstants.FACE_ERROR_LOCKOUT_PERMANENT,
