@@ -54,10 +54,17 @@ import android.app.UiModeManager;
 import android.app.WallpaperManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.om.IOverlayManager;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.database.ContentObserver;
+import android.database.ContentObserver;
 import android.graphics.Point;
 import android.hardware.devicestate.DeviceStateManager;
 import android.hardware.display.DisplayManager;
@@ -114,6 +121,7 @@ import com.android.internal.logging.UiEventLoggerImpl;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.RegisterStatusBarResult;
+import com.android.internal.util.custom.ThemeUtils;
 import com.android.keyguard.AuthKeyguardMessageArea;
 import com.android.keyguard.KeyguardUpdateMonitor;
 import com.android.keyguard.KeyguardUpdateMonitorCallback;
@@ -605,6 +613,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     private FlashlightController mFlashlightController;
     private final LifecycleRegistry mLifecycle = new LifecycleRegistry(this);
     protected final BatteryController mBatteryController;
+    private IOverlayManager mOverlayManager;
     private UiModeManager mUiModeManager;
     private LogMaker mStatusBarStateLog;
     protected final NotificationIconAreaController mNotificationIconAreaController;
@@ -985,6 +994,9 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
         mAccessibilityManager = (AccessibilityManager)
                 mContext.getSystemService(Context.ACCESSIBILITY_SERVICE);
 
+        mOverlayManager = IOverlayManager.Stub.asInterface(
+                ServiceManager.getService(Context.OVERLAY_SERVICE));
+
         mKeyguardUpdateMonitor.setKeyguardBypassController(mKeyguardBypassController);
         mBarService = IStatusBarService.Stub.asInterface(
                 ServiceManager.getService(Context.STATUS_BAR_SERVICE));
@@ -1007,6 +1019,9 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
 
         // Set up the initial notification state. This needs to happen before CommandQueue.disable()
         setUpPresenter();
+
+        mTenXSettingsObserver.observe();
+        mTenXSettingsObserver.update();
 
         if ((result.mTransientBarTypes & WindowInsets.Type.statusBars()) != 0) {
             mStatusBarModeRepository.getDefaultDisplay().showTransient();
@@ -1780,6 +1795,33 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
 
         AnimateExpandSettingsPanelMessage(String subpanel) {
             mSubpanel = subpanel;
+        }
+    }
+
+    private TenXSettingsObserver mTenXSettingsObserver = new TenXSettingsObserver(mMainHandler);
+    private class TenXSettingsObserver extends ContentObserver {
+
+        TenXSettingsObserver(Handler handler) {
+            super(handler);
+        }
+
+        void observe() {
+            ContentResolver resolver = mContext.getContentResolver();
+            resolver.registerContentObserver(Settings.System.getUriFor(
+                    Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE),
+                    false, this, UserHandle.USER_ALL);
+        }
+
+        @Override
+        public void onChange(boolean selfChange, Uri uri) {
+            if (uri.equals(Settings.System.getUriFor(
+                    Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE))) {
+                stockSettingsDashboardBackgroundSize();
+                updateSettingsDashboardBackgroundSize();
+            }
+        }
+
+        public void update() {
         }
     }
 
@@ -3230,6 +3272,18 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     @Override
     public boolean isDeviceInteractive() {
         return mDeviceInteractive;
+    }
+
+    // Switches settings dashboard background size from stock to custom
+    public void updateSettingsDashboardBackgroundSize() {
+        int settingsDashboardBackgroundSize = Settings.System.getIntForUser(mContext.getContentResolver(),
+                Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE, 0, mLockscreenUserManager.getCurrentUserId());
+        ThemeUtils.updateSettingsDashboardBackgroundSize(mOverlayManager, mLockscreenUserManager.getCurrentUserId(), settingsDashboardBackgroundSize);
+    }
+
+    // Switches settings dashboard background size back to stock
+    public void stockSettingsDashboardBackgroundSize() {
+       ThemeUtils.stockSettingsDashboardBackgroundSize(mOverlayManager, mLockscreenUserManager.getCurrentUserId());
     }
 
     private final BroadcastReceiver mBannerActionBroadcastReceiver = new BroadcastReceiver() {
