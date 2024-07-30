@@ -121,7 +121,6 @@ import com.android.internal.logging.UiEventLoggerImpl;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.RegisterStatusBarResult;
-import com.android.internal.util.custom.ThemeUtils;
 import com.android.keyguard.AuthKeyguardMessageArea;
 import com.android.keyguard.KeyguardUpdateMonitor;
 import com.android.keyguard.KeyguardUpdateMonitorCallback;
@@ -1807,18 +1806,10 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
 
         void observe() {
             ContentResolver resolver = mContext.getContentResolver();
-            resolver.registerContentObserver(Settings.System.getUriFor(
-                    Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE),
-                    false, this, UserHandle.USER_ALL);
         }
 
         @Override
         public void onChange(boolean selfChange, Uri uri) {
-            if (uri.equals(Settings.System.getUriFor(
-                    Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE))) {
-                stockSettingsDashboardBackgroundSize();
-                updateSettingsDashboardBackgroundSize();
-            }
         }
 
         public void update() {
@@ -3272,18 +3263,6 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     @Override
     public boolean isDeviceInteractive() {
         return mDeviceInteractive;
-    }
-
-    // Switches settings dashboard background size from stock to custom
-    public void updateSettingsDashboardBackgroundSize() {
-        int settingsDashboardBackgroundSize = Settings.System.getIntForUser(mContext.getContentResolver(),
-                Settings.System.SETTINGS_DASHBOARD_BACKGROUND_SIZE, 0, mLockscreenUserManager.getCurrentUserId());
-        ThemeUtils.updateSettingsDashboardBackgroundSize(mOverlayManager, mLockscreenUserManager.getCurrentUserId(), settingsDashboardBackgroundSize);
-    }
-
-    // Switches settings dashboard background size back to stock
-    public void stockSettingsDashboardBackgroundSize() {
-       ThemeUtils.stockSettingsDashboardBackgroundSize(mOverlayManager, mLockscreenUserManager.getCurrentUserId());
     }
 
     private final BroadcastReceiver mBannerActionBroadcastReceiver = new BroadcastReceiver() {
