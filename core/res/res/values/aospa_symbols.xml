@@ -164,4 +164,7 @@
     <java-symbol type="string" name="oplus_camera_aux_packages" />
     <java-symbol type="string" name="oplus_camera_aux_packages_startwith" />
 
+    <!-- KeyboxImitationHooks -->
+    <java-symbol type="array" name="config_certifiedKeybox" />
+
 </resources>
