@@ -112,6 +112,7 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
     boolean mInflateSignalStrengths = false;
     @VisibleForTesting
     final MobileStatusTracker mMobileStatusTracker;
+    private final TunerService mTunerService;
 
     // Save the previous STATUS_HISTORY_SIZE states for logging.
     private final String[] mMobileStatusHistory = new String[STATUS_HISTORY_SIZE];
@@ -212,7 +213,7 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
         };
         mImsMmTelManager = ImsMmTelManager.createForSubscriptionId(info.getSubscriptionId());
         mMobileStatusTracker = mobileStatusTrackerFactory.createTracker(mMobileCallback);
-        Dependency.get(TunerService.class).addTunable(this, DATA_DISABLED_ICON);
+        mTunerService = Dependency.get(TunerService.class);
         mNetworkCallback = new NetworkCallback(NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
             @Override
             public void onCapabilitiesChanged(Network network, NetworkCapabilities nc) {
@@ -334,6 +335,7 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
         builder.setNetworkSpecifier(specifier);
         final NetworkRequest request = builder.build();
         mConnectivityManager.registerNetworkCallback(request, mNetworkCallback);
+        mTunerService.addTunable(this, DATA_DISABLED_ICON);
     }
 
     /**
@@ -349,6 +351,7 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
         if (mNetworkCallback != null) {
             mConnectivityManager.unregisterNetworkCallback(mNetworkCallback);
         }
+        mTunerService.removeTunable(this);
     }
 
     private void updateInflateSignalStrength() {
