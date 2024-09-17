@@ -93,4 +93,7 @@
     <dimen name="peek_notification_icon_padding">16dp</dimen>
     <dimen name="peek_display_area_margin_top">60dp</dimen>
     <dimen name="peek_notification_card_height">140dp</dimen>
+
+    <!-- AoD battery bar -->
+    <dimen name="battery_bar_view_height">6dp</dimen>
 </resources>
