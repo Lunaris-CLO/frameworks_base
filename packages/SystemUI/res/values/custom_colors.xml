@@ -32,4 +32,7 @@
     
     <!-- Sliding QS Tile -->
     <color name="tile_percentage_color">@*android:color/system_accent1_200</color>
+
+    <!-- Keyguard battery bar color -->
+    <color name="ambient_batterybar_color">@android:color/system_accent1_600</color>
 </resources>
