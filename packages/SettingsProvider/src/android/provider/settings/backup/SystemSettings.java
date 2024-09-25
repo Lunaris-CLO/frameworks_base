@@ -121,7 +121,8 @@ public class SystemSettings {
                 Settings.System.HAPTIC_ON_SLIDER,
                 Settings.System.QS_TILE_LABEL_SIZE,
                 Settings.System.QS_TILE_SECONDARY_LABEL_SIZE,
-                Settings.System.BACK_GESTURE_HEIGHT
+                Settings.System.BACK_GESTURE_HEIGHT,
+		        Settings.System.TOAST_ANIMATION
         ));
         if (Flags.backUpSmoothDisplayAndForcePeakRefreshRate()) {
             settings.add(Settings.System.PEAK_REFRESH_RATE);
