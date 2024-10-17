@@ -179,6 +179,9 @@ import com.android.internal.util.custom.ThemeUtils;
 public class VolumeDialogImpl implements VolumeDialog, Dumpable,
         ConfigurationController.ConfigurationListener,
         ViewTreeObserver.OnComputeInternalInsetsListener {
+
+    private final VolumeUtils mVolumeUtils;
+
     private static final String TAG = Util.logTag(VolumeDialogImpl.class);
     
     public static final String VOLUME_TEXTVIEW =
@@ -418,6 +421,7 @@ public class VolumeDialogImpl implements VolumeDialog, Dumpable,
         mFeatureFlags = featureFlags;
         mContext =
                 new ContextThemeWrapper(context, R.style.volume_dialog_theme);
+        mVolumeUtils = new VolumeUtils(mContext);
         mHandler = new H(looper);
         mVibratorHelper = vibratorHelper;
         mSystemClock = systemClock;
@@ -583,8 +587,8 @@ public class VolumeDialogImpl implements VolumeDialog, Dumpable,
         if (mDevicePostureController != null) {
             mDevicePostureController.removeCallback(mDevicePostureControllerCallback);
         }
-
         mVolumeDialogMenuIconBinder.destroy();
+        mVolumeUtils.onDestroy();
     }
 
     @Override
