@@ -32,4 +32,12 @@ public class RisingSettingsConstants {
         STATUS_BAR_LOGO_POSITION
     };
     
+    public static final String[] SECURE_SETTINGS_KEYS = {
+    };
+    
+    public static final String[] SYSTEM_SETTINGS_NOTIFY_ONLY_KEYS = {
+    };
+    
+    public static final String[] SECURE_SETTINGS_NOTIFY_ONLY_KEYS = {
+    };
 }
