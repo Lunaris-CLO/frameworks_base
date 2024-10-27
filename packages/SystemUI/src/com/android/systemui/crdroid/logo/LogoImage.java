@@ -107,7 +107,7 @@ public abstract class LogoImage extends ImageView implements DarkReceiver {
 
         mAttached = true;
 
-        SettingsObserver observer = new SettingsObserver(new Handler());
+        SettingsObserver observer = new SettingsObserver(null);
         observer.observe();
         updateSettings();
 
