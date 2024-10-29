@@ -958,6 +958,18 @@ public class StatusBarManagerService extends IStatusBarService.Stub implements D
     }
 
     @Override
+    public void toggleSettingsPanel() {
+        enforceExpandStatusBar();
+
+        if (mBar != null) {
+            try {
+                mBar.toggleSettingsPanel();
+            } catch (RemoteException ex) {
+            }
+        }
+    }
+
+    @Override
     public void expandSettingsPanel(String subPanel) {
         enforceExpandStatusBar();
 
@@ -1155,6 +1167,15 @@ public class StatusBarManagerService extends IStatusBarService.Stub implements D
         }
     }
 
+    public void killForegroundApp() {
+        if (mBar != null) {
+            try {
+                mBar.killForegroundApp();
+            } catch (RemoteException ex) {
+            }
+        }
+    }
+
     @Override
     public void startTracing() {
         if (mBar != null) {
@@ -1180,22 +1201,22 @@ public class StatusBarManagerService extends IStatusBarService.Stub implements D
     public boolean isTracing() {
         return mTracingEnabled;
     }
+    
+    public void setBlockedGesturalNavigation(boolean blocked) {
+        if (mBar != null) {
+            try {
+                mBar.setBlockedGesturalNavigation(blocked);
+            } catch (RemoteException ex) {
+                // do nothing
+            }
+        }
+    }
 
     @Override
     public void toggleCameraFlash() {
         if (mBar != null) {
             try {
                 mBar.toggleCameraFlash();
-            } catch (RemoteException ex) {
-                Slog.e(TAG, "Unable to toggle camera flash:", ex);
-            }
-        }
-    }
-    
-    public void setBlockedGesturalNavigation(boolean blocked) {
-        if (mBar != null) {
-            try {
-                mBar.setBlockedGesturalNavigation(blocked);
             } catch (RemoteException ex) {
                 // do nothing
             }
