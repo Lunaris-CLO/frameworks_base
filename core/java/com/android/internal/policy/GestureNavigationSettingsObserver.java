@@ -43,6 +43,7 @@ public class GestureNavigationSettingsObserver extends ContentObserver {
     private Handler mMainHandler;
     private Handler mBgHandler;
     private IntentFilter mIntentFilter;
+    private boolean isReceiverRegistered = false;
 
     public GestureNavigationSettingsObserver(
             Handler mainHandler, Handler bgHandler, Context context, Runnable onChangeRunnable) {
@@ -144,6 +145,10 @@ public class GestureNavigationSettingsObserver extends ContentObserver {
     public void register() {
         mBgHandler.post(() -> {
             ContentResolver r = mContext.getContentResolver();
+            if (!isReceiverRegistered) {
+                mContext.registerReceiver(mBroadcastReceiver, mIntentFilter);
+                isReceiverRegistered = true;
+            }
         r.registerContentObserver(
                 Settings.Secure.getUriFor(Settings.Secure.BACK_GESTURE_INSET_SCALE_LEFT),
                 false, this, UserHandle.USER_ALL);
@@ -208,7 +213,10 @@ public class GestureNavigationSettingsObserver extends ContentObserver {
 
     public void unregister() {
         mBgHandler.post(() -> {
-            mContext.unregisterReceiver(mBroadcastReceiver);
+            if (isReceiverRegistered) {
+                mContext.unregisterReceiver(mBroadcastReceiver);
+                isReceiverRegistered = false;
+            }
             mContext.getContentResolver().unregisterContentObserver(this);
             DeviceConfig.removeOnPropertiesChangedListener(mOnPropertiesChangedListener);
         });
