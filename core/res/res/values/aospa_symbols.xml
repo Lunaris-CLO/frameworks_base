@@ -157,4 +157,7 @@
          Should be set to dt2w max time / 2 when needed -->
     <java-symbol type="integer" name="config_singleTapDelay" />
 
+    <!-- USB -->
+    <java-symbol type="string" name="config_usbFunctionActivity" />
+
 </resources>
