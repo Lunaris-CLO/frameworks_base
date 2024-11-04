@@ -23,13 +23,17 @@ public class RisingSettingsConstants {
     public static final String STATUS_BAR_SHOW_BATTERY_PERCENT = "status_bar_show_battery_percent";
     public static final String STATUS_BAR_BATTERY_TEXT_CHARGING = "status_bar_battery_text_charging";
     public static final String STATUS_BAR_LOGO_POSITION = "status_bar_logo_position";
+    public static final String QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
+    public static final String QS_TILE_VERTICAL_LAYOUT = "qs_tile_vertical_layout";
 
     public static final String[] SYSTEM_SETTINGS_KEYS = {
         STATUSBAR_CLOCK_CHIP,
         QS_PANEL_TILE_HAPTIC,
         STATUS_BAR_SHOW_BATTERY_PERCENT,
         STATUS_BAR_BATTERY_TEXT_CHARGING,
-        STATUS_BAR_LOGO_POSITION
+        STATUS_BAR_LOGO_POSITION,
+        QS_TILE_LABEL_HIDE,
+        QS_TILE_VERTICAL_LAYOUT
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
