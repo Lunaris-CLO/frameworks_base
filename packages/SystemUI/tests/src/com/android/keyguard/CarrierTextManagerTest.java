@@ -464,8 +464,7 @@ public class CarrierTextManagerTest extends SysuiTestCase {
                         /* hotspotDeviceType= */ WifiNetworkModel.HotspotDeviceType.NONE,
                         /* isPasspointAccessPoint= */ false,
                         /* isOnlineSignUpForPasspointAccessPoint= */ false,
-                        /* passpointProviderFriendlyName= */ null,
-                        /* wifiStandard= */ 0));
+                        /* passpointProviderFriendlyName= */ null));
         assertTrue(mWifiRepository.isWifiConnectedWithValidSsid());
 
         mKeyguardUpdateMonitor.mServiceStates = new HashMap<>();
