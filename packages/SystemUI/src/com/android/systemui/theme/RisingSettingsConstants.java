@@ -25,6 +25,8 @@ public class RisingSettingsConstants {
     public static final String STATUS_BAR_LOGO_POSITION = "status_bar_logo_position";
     public static final String QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
     public static final String QS_TILE_VERTICAL_LAYOUT = "qs_tile_vertical_layout";
+    public static final String QS_TILE_LABEL_SIZE = "qs_tile_label_size";
+    public static final String QS_TILE_SECONDARY_LABEL_SIZE = "qs_tile_secondary_label_size";
     public static final String QS_BRIGHTNESS_SLIDER_POSITION = Settings.Secure.QS_BRIGHTNESS_SLIDER_POSITION;
     public static final String QS_SHOW_BRIGHTNESS_SLIDER = Settings.Secure.QS_SHOW_BRIGHTNESS_SLIDER;
 
@@ -35,7 +37,9 @@ public class RisingSettingsConstants {
         STATUS_BAR_BATTERY_TEXT_CHARGING,
         STATUS_BAR_LOGO_POSITION,
         QS_TILE_LABEL_HIDE,
-        QS_TILE_VERTICAL_LAYOUT
+        QS_TILE_VERTICAL_LAYOUT,
+        QS_TILE_LABEL_SIZE,
+        QS_TILE_SECONDARY_LABEL_SIZE
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
