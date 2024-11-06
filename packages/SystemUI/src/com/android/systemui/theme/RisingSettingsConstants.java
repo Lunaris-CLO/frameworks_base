@@ -25,6 +25,8 @@ public class RisingSettingsConstants {
     public static final String STATUS_BAR_LOGO_POSITION = "status_bar_logo_position";
     public static final String QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
     public static final String QS_TILE_VERTICAL_LAYOUT = "qs_tile_vertical_layout";
+    public static final String QS_BRIGHTNESS_SLIDER_POSITION = Settings.Secure.QS_BRIGHTNESS_SLIDER_POSITION;
+    public static final String QS_SHOW_BRIGHTNESS_SLIDER = Settings.Secure.QS_SHOW_BRIGHTNESS_SLIDER;
 
     public static final String[] SYSTEM_SETTINGS_KEYS = {
         STATUSBAR_CLOCK_CHIP,
@@ -37,6 +39,8 @@ public class RisingSettingsConstants {
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
+        QS_BRIGHTNESS_SLIDER_POSITION,
+        QS_SHOW_BRIGHTNESS_SLIDER
     };
     
     public static final String[] SYSTEM_SETTINGS_NOTIFY_ONLY_KEYS = {
