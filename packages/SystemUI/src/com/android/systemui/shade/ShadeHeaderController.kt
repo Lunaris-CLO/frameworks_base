@@ -35,8 +35,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.AlarmClock
 import android.provider.CalendarContract
-import android.os.UserHandle;
-import android.provider.Settings
 import android.view.DisplayCutout
 import android.view.View
 import android.view.WindowInsets
@@ -78,8 +76,6 @@ import com.android.systemui.statusbar.policy.ConfigurationController
 import com.android.systemui.statusbar.policy.NextAlarmController
 import com.android.systemui.statusbar.policy.VariableDateView
 import com.android.systemui.statusbar.policy.VariableDateViewController
-import com.android.systemui.tuner.TunerService
-import com.android.systemui.tuner.TunerService.Tunable
 import com.android.systemui.util.ViewController
 import java.io.PrintWriter
 import javax.inject.Inject
@@ -115,7 +111,6 @@ constructor(
     private val nextAlarmController: NextAlarmController,
     private val activityStarter: ActivityStarter,
     private val statusOverlayHoverListenerFactory: StatusOverlayHoverListenerFactory,
-    private val tunerService: TunerService,
 ) : ViewController<View>(header), Dumpable, View.OnClickListener, View.OnLongClickListener {
 
     companion object {
@@ -130,11 +125,6 @@ constructor(
 
         @VisibleForTesting internal val DEFAULT_CLOCK_INTENT = Intent(AlarmClock.ACTION_SHOW_ALARMS)
 
-        internal val STATUS_BAR_BATTERY_STYLE =
-            "system:" + Settings.System.STATUS_BAR_BATTERY_STYLE
-        internal val STATUS_BAR_SHOW_BATTERY_PERCENT =
-            "system:" + "status_bar_show_battery_percent"
-
         private fun Int.stateToString() =
             when (this) {
                 QQS_HEADER_CONSTRAINT -> "QQS Header"
@@ -146,26 +136,6 @@ constructor(
 
     var shadeCollapseAction: Runnable? = null
 
-    private var batteryPercent = Settings.System.getIntForUser(
-             context.contentResolver, STATUS_BAR_SHOW_BATTERY_PERCENT, 0, UserHandle.USER_CURRENT)
-    private var batteryStyle = Settings.System.getIntForUser(
-             context.contentResolver, STATUS_BAR_BATTERY_STYLE, 0, UserHandle.USER_CURRENT)
-
-    private val tunable = object : TunerService.Tunable {
-        override fun onTuningChanged(key: String?, value: String?) {
-            when (key) {
-                STATUS_BAR_BATTERY_STYLE -> {
-                    batteryStyle = TunerService.parseInteger(value, 0)
-                    updateQsBatteryStyle()
-                }
-                STATUS_BAR_SHOW_BATTERY_PERCENT -> {
-                    batteryPercent = TunerService.parseInteger(value, 2)
-                    updateQsBatteryStyle()
-                }
-            }
-        }
-    }
-    
     private lateinit var iconManager: TintedIconManager
     private lateinit var carrierIconSlots: List<String>
     private lateinit var mShadeCarrierGroupController: ShadeCarrierGroupController
@@ -348,11 +318,6 @@ constructor(
             nextAlarmIntent = nextAlarm?.showIntent
         }
 
-    fun updateQsBatteryStyle() {
-        batteryIcon.setBatteryStyle(batteryStyle)
-        batteryIcon.setBatteryPercent(batteryPercent)
-    }
-
     override fun onInit() {
         variableDateViewControllerFactory.create(date as VariableDateView).init()
         batteryMeterViewController.init()
@@ -380,11 +345,6 @@ constructor(
             shadeCarrierGroupControllerBuilder.setShadeCarrierGroup(mShadeCarrierGroup).build()
 
         privacyIconsController.onParentVisible()
-
-        tunerService.addTunable(tunable, 
-            STATUS_BAR_BATTERY_STYLE, 
-            STATUS_BAR_SHOW_BATTERY_PERCENT)
-        updateQsBatteryStyle()
 
         // click actions
         clock.setOnLongClickListener(this)
@@ -466,7 +426,6 @@ constructor(
         statusBarIconController.removeIconGroup(iconManager)
         nextAlarmController.removeCallback(nextAlarmCallback)
         systemIconsHoverContainer.setOnHoverListener(null)
-        tunerService.removeTunable(tunable)
     }
 
     fun disable(state1: Int, state2: Int, animate: Boolean) {
@@ -553,6 +512,13 @@ constructor(
             view.setPadding(view.paddingLeft, sbInsets.top, view.paddingRight, view.paddingBottom)
         }
         view.updateAllConstraints(changes)
+        updateBatteryMode()
+    }
+
+    private fun updateBatteryMode() {
+        qsBatteryModeController.getBatteryMode(cutout, qsExpandedFraction)?.let {
+            batteryIcon.setPercentShowMode(it)
+        }
     }
 
     private fun updateScrollY() {
@@ -615,6 +581,7 @@ constructor(
         if (!largeScreenActive && visible) {
             logInstantEvent("updatePosition: $qsExpandedFraction")
             header.progress = qsExpandedFraction
+            updateBatteryMode()
         }
         setBatteryClickable(qsExpandedFraction == 1f || !privacyChipVisible)
     }
@@ -650,6 +617,7 @@ constructor(
         val padding = resources.getDimensionPixelSize(R.dimen.qs_panel_padding)
         header.setPadding(padding, header.paddingTop, padding, header.paddingBottom)
         updateQQSPaddings()
+        qsBatteryModeController.updateResources()
 
         val textColor = Utils.getColorAttrDefaultColor(context, android.R.attr.textColorPrimary)
         val colorStateList = Utils.getColorAttr(context, android.R.attr.textColorPrimary)
