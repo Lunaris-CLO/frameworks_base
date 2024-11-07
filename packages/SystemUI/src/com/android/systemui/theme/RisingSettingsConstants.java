@@ -29,6 +29,9 @@ public class RisingSettingsConstants {
     public static final String QS_TILE_SECONDARY_LABEL_SIZE = "qs_tile_secondary_label_size";
     public static final String QS_BRIGHTNESS_SLIDER_POSITION = Settings.Secure.QS_BRIGHTNESS_SLIDER_POSITION;
     public static final String QS_SHOW_BRIGHTNESS_SLIDER = Settings.Secure.QS_SHOW_BRIGHTNESS_SLIDER;
+    public static final String LOCKSCREEN_WIDGETS_ENABLED = "lockscreen_widgets_enabled";
+    public static final String LOCKSCREEN_WIDGETS = "lockscreen_widgets";
+    public static final String LOCKSCREEN_WIDGETS_EXTRAS = "lockscreen_widgets_extras";
 
     public static final String[] SYSTEM_SETTINGS_KEYS = {
         STATUSBAR_CLOCK_CHIP,
@@ -39,7 +42,10 @@ public class RisingSettingsConstants {
         QS_TILE_LABEL_HIDE,
         QS_TILE_VERTICAL_LAYOUT,
         QS_TILE_LABEL_SIZE,
-        QS_TILE_SECONDARY_LABEL_SIZE
+        QS_TILE_SECONDARY_LABEL_SIZE,
+        LOCKSCREEN_WIDGETS_ENABLED,
+        LOCKSCREEN_WIDGETS,
+        LOCKSCREEN_WIDGETS_EXTRAS
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
