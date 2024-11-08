@@ -23,14 +23,9 @@ import static com.android.systemui.qs.dagger.QSScopeModule.QS_USING_MEDIA_PLAYER
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import android.os.Handler;
-import android.os.UserHandle;
-import android.provider.Settings;
-
 import com.android.internal.logging.MetricsLogger;
 import com.android.internal.logging.UiEventLogger;
 import com.android.systemui.dump.DumpManager;
-import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.haptics.qs.QSLongPressEffect;
 import com.android.systemui.media.controls.domain.pipeline.interactor.MediaCarouselInteractor;
 import com.android.systemui.media.controls.ui.controller.MediaHierarchyManager;
@@ -48,7 +43,6 @@ import com.android.systemui.util.leak.RotationUtils;
 import com.android.systemui.settings.brightness.BrightnessMirrorHandler;
 import com.android.systemui.settings.brightness.MirrorController;
 import com.android.systemui.tuner.TunerService;
-import com.android.systemui.util.settings.SystemSettings;
 
 import kotlinx.coroutines.flow.StateFlow;
 
@@ -90,13 +84,11 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel> 
             MediaCarouselInteractor mediaCarouselInteractor,
             TunerService tunerService,
             BrightnessController.Factory brightnessControllerFactory,
-            BrightnessSliderController.Factory brightnessSliderFactory,
-            @Main Handler mainHandler,
-            SystemSettings systemSettings
+            BrightnessSliderController.Factory brightnessSliderFactory
     ) {
         super(view, qsHost, qsCustomizerController, usingMediaPlayer, mediaHost, metricsLogger,
                 uiEventLogger, qsLogger, dumpManager, splitShadeStateController,
-                longPressEffectProvider, mainHandler, systemSettings);
+                longPressEffectProvider);
         mUsingCollapsedLandscapeMediaProvider = usingCollapsedLandscapeMediaProvider;
         mMediaCarouselInteractor = mediaCarouselInteractor;
         mTunerService = tunerService;
