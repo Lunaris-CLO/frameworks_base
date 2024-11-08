@@ -364,7 +364,6 @@ constructor(
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
         secondaryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, secondaryLabelSize)
 
-
         if (isA11Style) {
             updateA11StyleResources()
         } else {
