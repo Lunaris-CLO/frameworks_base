@@ -807,12 +807,9 @@ please see styles_device_defaults.xml.
 
     <style name="Widget.Material.SeekBar">
         <item name="indeterminateOnly">false</item>
-        <item name="progressDrawable">@drawable/seekbar_progress_drawable</item>
-        <item name="indeterminateDrawable">@drawable/seekbar_progress_drawable</item>
-        <item name="android:thumb">@drawable/seekbar_trumb</item>
-        <item name="android:splitTrack">false</item>
-        <item name="android:thumbOffset">0dp</item>
-        <item name="*android:useDisabledAlpha">true</item>
+        <item name="progressDrawable">@drawable/seekbar_track_material</item>
+        <item name="indeterminateDrawable">@drawable/seekbar_track_material</item>
+        <item name="thumb">@drawable/seekbar_thumb_material_anim</item>
         <item name="splitTrack">true</item>
         <item name="useDisabledAlpha">false</item>
         <item name="focusable">true</item>
@@ -824,7 +821,7 @@ please see styles_device_defaults.xml.
 
     <!-- A seek bar with tick marks at each progress value. -->
     <style name="Widget.Material.SeekBar.Discrete">
-    <item name="tickMark">@drawable/seekbar_tick_mark_material</item>
+        <item name="tickMark">@drawable/seekbar_tick_mark_material</item>
     </style>
 
     <style name="Widget.Material.RatingBar" parent="Widget.RatingBar">
