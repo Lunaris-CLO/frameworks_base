@@ -57,7 +57,7 @@
     <dimen name="qs_controls_center_height">158dp</dimen>
     <dimen name="qs_controls_slider_height">140dp</dimen>
     <dimen name="qs_controls_slider_width">65dp</dimen>
-    <dimen name="qs_controls_slider_corner_radius">22dp</dimen>
+    <dimen name="qs_controls_slider_corner_radius">28dp</dimen>
     <dimen name="qs_controls_slider_margin_top">10dp</dimen>
     <dimen name="qs_controls_slider_margin_bottom">10dp</dimen>
     <dimen name="qs_controls_slider_icon_margin_bottom">16dp</dimen>
