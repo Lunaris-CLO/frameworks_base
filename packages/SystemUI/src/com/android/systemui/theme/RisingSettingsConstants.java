@@ -33,6 +33,13 @@ public class RisingSettingsConstants {
     public static final String LOCKSCREEN_WIDGETS = "lockscreen_widgets";
     public static final String LOCKSCREEN_WIDGETS_EXTRAS = "lockscreen_widgets_extras";
     public static final String QS_WIDGETS_ENABLED = "qs_widgets_enabled";
+    public static final String SETTINGS_DASHBOARD_BACKGROUND_ARROW = "settings_dashboard_background_arrow";
+    public static final String SETTINGS_DASHBOARD_BACKGROUND_SHOWN = "settings_dashboard_background_shown";
+    public static final String SETTINGS_DASHBOARD_ARROW_COLOR = "settings_dashboard_arrow_color";
+    public static final String SETTINGS_DASHBOARD_BACKGROUND_STYLE = "settings_dashboard_background_style";
+    public static final String SETTINGS_DASHBOARD_IOCON_STYLES = "settings_dashboard_icon_styles";
+    public static final String SETTINGS_DASHBOARD_ICON_COLOR = "settings_dashboard_icon_color";
+
 
     public static final String[] SYSTEM_SETTINGS_KEYS = {
         STATUSBAR_CLOCK_CHIP,
@@ -47,7 +54,13 @@ public class RisingSettingsConstants {
         LOCKSCREEN_WIDGETS_ENABLED,
         LOCKSCREEN_WIDGETS,
         LOCKSCREEN_WIDGETS_EXTRAS,
-        QS_WIDGETS_ENABLED
+        QS_WIDGETS_ENABLED,
+        SETTINGS_DASHBOARD_BACKGROUND_ARROW,
+        SETTINGS_DASHBOARD_BACKGROUND_SHOWN,
+        SETTINGS_DASHBOARD_ARROW_COLOR,
+        SETTINGS_DASHBOARD_BACKGROUND_STYLE,
+        SETTINGS_DASHBOARD_IOCON_STYLES,
+        SETTINGS_DASHBOARD_ICON_COLOR
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
