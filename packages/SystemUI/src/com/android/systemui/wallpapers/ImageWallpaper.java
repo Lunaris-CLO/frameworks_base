@@ -26,6 +26,9 @@ import static com.android.window.flags.Flags.offloadColorExtraction;
 import android.annotation.Nullable;
 import android.app.WallpaperColors;
 import android.app.WallpaperManager;
+import android.graphics.Paint;
+import java.util.Random;
+import android.graphics.Color;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -340,20 +343,38 @@ public class ImageWallpaper extends WallpaperService {
             Bitmap outputBitmap = Bitmap.createBitmap(bitmap);
             RenderScript rs = RenderScript.create(getDisplayContext());
             ScriptIntrinsicBlur blurScript = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs));
+            
             int userBlurRadius = SystemProperties.getInt("persist.sys.wallpaper.blur_radius", 100);
-            // ScriptIntrinsicBlur only supports max blur radius of 25
             float blurRadius = Math.min(userBlurRadius, 25);
             Allocation input = Allocation.createFromBitmap(rs, bitmap);
             Allocation output = Allocation.createFromBitmap(rs, outputBitmap);
             int passes = Math.max(1, userBlurRadius / 25);
+            
             blurScript.setRadius(blurRadius);
-            // based from renderengine logic
             for (int i = 0; i < passes; i++) {
                 blurScript.setInput(input);
                 blurScript.forEach(output);
                 input.copyFrom(outputBitmap);
             }
             output.copyTo(outputBitmap);
+            
+            // Add film grain effect
+            Canvas canvas = new Canvas(outputBitmap);
+            Paint paint = new Paint();
+            Random random = new Random();
+            int width = outputBitmap.getWidth();
+            int height = outputBitmap.getHeight();
+            
+            // Loop through pixels to add grain effect
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    int alpha = random.nextInt(20) + 10; // Grain opacity for subtle effect
+                    int grainColor = Color.argb(alpha, 255, 255, 255); // White grain color
+                    paint.setColor(grainColor);
+                    canvas.drawPoint(x, y, paint);
+                }
+            }
+            
             input.destroy();
             output.destroy();
             blurScript.destroy();
