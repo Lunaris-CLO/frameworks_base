@@ -858,12 +858,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
         udfpsHapticsSimulator.setUdfpsController(this);
         udfpsShell.setUdfpsOverlayController(mUdfpsOverlayController);
         mUdfpsVendorCode = mContext.getResources().getInteger(com.android.systemui.res.R.integer.config_udfpsVendorCode);
-        boolean screenOffFodSupported = mContext.getResources().getBoolean(
-                com.android.internal.R.bool.config_supportScreenOffUdfps) ||
-                !TextUtils.isEmpty(mContext.getResources().getString(
-                    com.android.internal.R.string.config_dozeUdfpsLongPressSensorType));
 
-        if (com.android.internal.util.android.Utils.isPackageInstalled(mContext,
+        if (com.android.internal.util.custom.ThemeUtils.isPackageInstalled(mContext,
                 "com.crdroid.udfps.animations")) {
             updateUdfpsAnimation();
             mConfigurationController.addCallback(mConfigurationListener);
