@@ -340,7 +340,14 @@ public class ImageWallpaper extends WallpaperService {
         }
 
         private Bitmap getBlurredBitmap(Bitmap bitmap) {
-            Bitmap outputBitmap = Bitmap.createBitmap(bitmap);
+            if (bitmap == null) {
+                // Handle null bitmap case, possibly return a default bitmap or skip processing
+                return null;
+            }
+            
+            // Ensure the bitmap is mutable
+            Bitmap outputBitmap = bitmap.isMutable() ? bitmap : bitmap.copy(Bitmap.Config.ARGB_8888, true);
+            
             RenderScript rs = RenderScript.create(getDisplayContext());
             ScriptIntrinsicBlur blurScript = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs));
             
@@ -368,7 +375,7 @@ public class ImageWallpaper extends WallpaperService {
             // Loop through pixels to add grain effect
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    int alpha = random.nextInt(20) + 10; // Grain opacity for subtle effect
+                    int alpha = random.nextInt(20) + 13; // Grain opacity for subtle effect
                     int grainColor = Color.argb(alpha, 255, 255, 255); // White grain color
                     paint.setColor(grainColor);
                     canvas.drawPoint(x, y, paint);
@@ -379,6 +386,7 @@ public class ImageWallpaper extends WallpaperService {
             output.destroy();
             blurScript.destroy();
             rs.destroy();
+            
             return outputBitmap;
         }
 
