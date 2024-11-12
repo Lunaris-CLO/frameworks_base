@@ -45,7 +45,7 @@
 
     <SeekBar
         android:id="@+id/seekbar"
-        style="@android:style/Widget.Material.SeekBar"
+        style="@android:style/Widget.Material.SeekBar.Discrete"
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:layout_gravity="center_vertical"
