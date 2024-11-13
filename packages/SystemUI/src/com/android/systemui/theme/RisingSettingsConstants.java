@@ -39,7 +39,7 @@ public class RisingSettingsConstants {
     public static final String SETTINGS_DASHBOARD_BACKGROUND_STYLE = "settings_dashboard_background_style";
     public static final String SETTINGS_DASHBOARD_IOCON_STYLES = "settings_dashboard_icon_styles";
     public static final String SETTINGS_DASHBOARD_ICON_COLOR = "settings_dashboard_icon_color";
-
+    public static final String SHOW_CONTEXTUAL_DASHBOARD_MESSAGES = "show_contextual_dashboard_messages";
 
     public static final String[] SYSTEM_SETTINGS_KEYS = {
         STATUSBAR_CLOCK_CHIP,
@@ -60,7 +60,8 @@ public class RisingSettingsConstants {
         SETTINGS_DASHBOARD_ARROW_COLOR,
         SETTINGS_DASHBOARD_BACKGROUND_STYLE,
         SETTINGS_DASHBOARD_IOCON_STYLES,
-        SETTINGS_DASHBOARD_ICON_COLOR
+        SETTINGS_DASHBOARD_ICON_COLOR,
+        SHOW_CONTEXTUAL_DASHBOARD_MESSAGES
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
