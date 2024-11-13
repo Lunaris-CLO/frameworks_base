@@ -928,11 +928,6 @@ public class UdfpsController implements DozeReceiver, Dumpable {
     private void showUdfpsOverlay(@NonNull UdfpsControllerOverlay overlay) {
         mExecution.assertIsMainThread();
 
-        View viewRoot = (mOverlay != null && mOverlay.getTouchOverlay() != null) ? mOverlay.getTouchOverlay().getRootView() : null;
-        if (viewRoot != null) {
-            viewRoot.getViewRootImpl().notifyRendererOfExpensiveFrame();
-        }
-
         mOverlay = overlay;
         final int requestReason = overlay.getRequestReason();
 
@@ -957,9 +952,6 @@ public class UdfpsController implements DozeReceiver, Dumpable {
             }
         } else {
             Log.v(TAG, "showUdfpsOverlay | the overlay is already showing");
-        }
-        if (viewRoot != null && viewRoot.getViewRootImpl() != null) {
-            viewRoot.getViewRootImpl().notifyRendererOfExpensiveFrame();
         }
     }
 
@@ -1223,6 +1215,13 @@ public class UdfpsController implements DozeReceiver, Dumpable {
                     + " current: " + mOverlay.getRequestId());
             return;
         }
+        
+        final View view = mOverlay.getTouchOverlay();
+
+        if (view != null && view.getViewRootImpl() != null) {
+            view.getViewRootImpl().notifyRendererOfExpensiveFrame();
+        }
+
         if (isOptical()) {
             mLatencyTracker.onActionStart(ACTION_UDFPS_ILLUMINATE);
         }
@@ -1240,7 +1239,6 @@ public class UdfpsController implements DozeReceiver, Dumpable {
                 minor, major, orientation, time, gestureStart, isAod);
         Trace.endAsyncSection("UdfpsController.e2e.onPointerDown", 0);
 
-        final View view = mOverlay.getTouchOverlay();
         if (view != null && isOptical()) {
             if (mIgnoreRefreshRate) {
                 dispatchOnUiReady(requestId);
@@ -1259,6 +1257,9 @@ public class UdfpsController implements DozeReceiver, Dumpable {
         updateViewDimAmount();
         if (mUdfpsAnimation != null) {
             mUdfpsAnimation.show();
+        }
+        if (view != null && view.getViewRootImpl() != null) {
+            view.getViewRootImpl().notifyRendererOfExpensiveFrame();
         }
     }
 
