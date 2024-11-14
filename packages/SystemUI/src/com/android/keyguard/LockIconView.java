@@ -88,7 +88,7 @@ public class LockIconView extends FrameLayout implements Dumpable {
                 Color.WHITE,
                 mDozeAmount);
         if (mUseBackground && mLockIcon.getDrawable() != null) {
-            int backgroundColor = Color.parseColor("#99000000");
+            int backgroundColor = mContext.getResources().getColor(R.color.keyguard_icon_color, null);
             mBgView.setImageTintList(ColorStateList.valueOf(backgroundColor));
             mBgView.setAlpha(1f - mDozeAmount);
             mBgView.setVisibility(View.VISIBLE);
