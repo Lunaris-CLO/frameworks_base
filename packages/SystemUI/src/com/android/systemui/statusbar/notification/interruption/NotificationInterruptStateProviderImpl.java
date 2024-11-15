@@ -33,7 +33,6 @@ import android.content.ContentResolver;
 import android.database.ContentObserver;
 import android.hardware.display.AmbientDisplayConfiguration;
 import android.os.Handler;
-import android.os.UserHandle;
 import android.os.PowerManager;
 import android.os.UserHandle;
 import android.provider.Settings;
