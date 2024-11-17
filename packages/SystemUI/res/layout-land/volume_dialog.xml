@@ -159,7 +159,8 @@
                 android:background="@drawable/volume_drawer_selection_bg"
                 android:layout_width="@dimen/volume_dialog_tap_target_size"
                 android:layout_height="@dimen/volume_dialog_tap_target_size"
-                android:tint="?android:attr/textColorPrimaryInverse"
+		android:tint="?android:attr/textColorPrimaryInverse"
+		android:scaleType="centerInside"
                 android:layout_gravity="center"
                 android:soundEffectsEnabled="false"/>
         </com.android.systemui.animation.view.LaunchableFrameLayout>
