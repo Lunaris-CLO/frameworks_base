@@ -90,6 +90,7 @@ public class TunerServiceImpl extends TunerService {
     private final Observer mObserver = new Observer();
     // Map of Uris we listen on to their settings keys.
     private final ArrayMap<Uri, String> mListeningUris = new ArrayMap<>();
+    private final ArrayMap<Uri, Set<Tunable>> mTunableUriMap = new ArrayMap<>();
     // Map of settings keys to the listener.
     private final ConcurrentHashMap<String, Set<Tunable>> mTunableLookup =
             new ConcurrentHashMap<>();
@@ -345,8 +346,12 @@ public class TunerServiceImpl extends TunerService {
         synchronized (this) {
             if (!mListeningUris.containsKey(uri)) {
                 mListeningUris.put(uri, key);
-                mContentResolver.registerContentObserver(uri, false, mObserver,
-                        isCustomGlobal(key) ? UserHandle.USER_ALL : mCurrentUser);
+                mTunableUriMap.put(uri, new ArraySet<Tunable>());
+                mTunableUriMap.get(uri).add(tunable);
+                mBgHandler.post(() -> {
+                    mContentResolver.registerContentObserver(uri, false, mObserver,
+                            isCustomGlobal(key) ? UserHandle.USER_ALL : mCurrentUser);
+                });
             }
         }
         // Send the first state.
@@ -356,12 +361,21 @@ public class TunerServiceImpl extends TunerService {
 
     @Override
     public void removeTunable(Tunable tunable) {
-        for (Set<Tunable> list : mTunableLookup.values()) {
-            list.remove(tunable);
+        mTunableLookup.values().forEach(list -> list.remove(tunable));
+        synchronized (this) {
+            mTunableUriMap.entrySet().removeIf(entry -> {
+                Set<Tunable> tunables = entry.getValue();
+                boolean removed = tunables != null && tunables.remove(tunable);
+                if (removed && tunables.isEmpty()) {
+                    mListeningUris.remove(entry.getKey());
+                }
+                return removed;
+            });
         }
         if (LeakDetector.ENABLED) {
             mTunables.remove(tunable);
         }
+        reregisterAll();
     }
 
     protected void reregisterAll() {
