@@ -11,7 +11,7 @@ import java.util.Calendar;
 public class NothingAnalogClockView extends View {
 
     private Paint mPaint;
-    private float centerX, centerY, radius;
+    private float centerX, centerY, width, height;
 
     public NothingAnalogClockView(Context context) {
         super(context);
@@ -41,12 +41,11 @@ public class NothingAnalogClockView extends View {
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
 
-        // Center coordinates and radius calculation
+        this.width = width;
+        this.height = height;
+
         centerX = width / 2f;
         centerY = height / 2f;
-
-        // Use 80% of the smaller dimension for the clock's radius
-        radius = Math.min(width, height) * 0.4f; // Dynamically adjust radius
     }
 
     @Override
@@ -59,8 +58,8 @@ public class NothingAnalogClockView extends View {
         int minute = calendar.get(Calendar.MINUTE);
         int second = calendar.get(Calendar.SECOND);
 
-        // Draw clock ticks
-        drawTicks(canvas);
+        // Draw clock ticks in a rectangular shape
+        drawRectangularTicks(canvas);
 
         // Draw hour hand
         drawHourHand(canvas, hour, minute);
@@ -75,25 +74,32 @@ public class NothingAnalogClockView extends View {
         postInvalidateDelayed(16); // Smooth 60 FPS animation
     }
 
-    private void drawTicks(Canvas canvas) {
-        mPaint.setStyle(Paint.Style.STROKE);
+    private void drawRectangularTicks(Canvas canvas) {
+        mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(0xFFFFFFFF); // White color for ticks
+
+        // Rectangular bounds (inset from edges)
+        float horizontalInset = width * 0.1f;
+        float verticalInset = height * 0.2f;
+
         for (int i = 0; i < 60; i++) {
             float angle = (float) (Math.PI / 30 * i);
-            float startX = (float) (centerX + radius * Math.cos(angle));
-            float startY = (float) (centerY + radius * Math.sin(angle));
-            float endX, endY;
+            float startX, startY, endX, endY;
 
             if (i % 5 == 0) {
-                // Hour tick (thicker and longer)
+                // Major ticks (longer and thicker)
                 mPaint.setStrokeWidth(6);
-                endX = (float) (centerX + radius * 0.85 * Math.cos(angle));
-                endY = (float) (centerY + radius * 0.85 * Math.sin(angle));
+                startX = (float) (centerX + (width / 2 - horizontalInset) * Math.cos(angle));
+                startY = (float) (centerY + (height / 2 - verticalInset) * Math.sin(angle));
+                endX = (float) (centerX + (width / 2 - horizontalInset * 1.5) * Math.cos(angle));
+                endY = (float) (centerY + (height / 2 - verticalInset * 1.5) * Math.sin(angle));
             } else {
-                // Minute tick (thinner and shorter)
+                // Minor ticks (shorter and thinner)
                 mPaint.setStrokeWidth(2);
-                endX = (float) (centerX + radius * 0.90 * Math.cos(angle));
-                endY = (float) (centerY + radius * 0.90 * Math.sin(angle));
+                startX = (float) (centerX + (width / 2 - horizontalInset) * Math.cos(angle));
+                startY = (float) (centerY + (height / 2 - verticalInset) * Math.sin(angle));
+                endX = (float) (centerX + (width / 2 - horizontalInset * 1.2) * Math.cos(angle));
+                endY = (float) (centerY + (height / 2 - verticalInset * 1.2) * Math.sin(angle));
             }
 
             canvas.drawLine(startX, startY, endX, endY, mPaint);
@@ -104,29 +110,32 @@ public class NothingAnalogClockView extends View {
         float hourAngle = (float) (Math.PI / 6 * (hour + minute / 60.0));
         mPaint.setColor(0xFFFFFFFF); // White color for hour hand
         mPaint.setStrokeWidth(12);
-        canvas.save();
-        canvas.rotate((float) Math.toDegrees(hourAngle), centerX, centerY);
-        canvas.drawLine(centerX, centerY, centerX, centerY - radius * 0.5f, mPaint);
-        canvas.restore();
+
+        float endX = (float) (centerX + (width * 0.25f) * Math.cos(hourAngle - Math.PI / 2));
+        float endY = (float) (centerY + (height * 0.25f) * Math.sin(hourAngle - Math.PI / 2));
+
+        canvas.drawLine(centerX, centerY, endX, endY, mPaint);
     }
 
     private void drawMinuteHand(Canvas canvas, int minute) {
         float minuteAngle = (float) (Math.PI / 30 * minute);
         mPaint.setColor(0xFFFFFFFF); // White color for minute hand
         mPaint.setStrokeWidth(8);
-        canvas.save();
-        canvas.rotate((float) Math.toDegrees(minuteAngle), centerX, centerY);
-        canvas.drawLine(centerX, centerY, centerX, centerY - radius * 0.7f, mPaint);
-        canvas.restore();
+
+        float endX = (float) (centerX + (width * 0.4f) * Math.cos(minuteAngle - Math.PI / 2));
+        float endY = (float) (centerY + (height * 0.4f) * Math.sin(minuteAngle - Math.PI / 2));
+
+        canvas.drawLine(centerX, centerY, endX, endY, mPaint);
     }
 
     private void drawSecondHand(Canvas canvas, int second) {
         float secondAngle = (float) (Math.PI / 30 * second);
         mPaint.setColor(0xFFFF0000); // Red color for second hand
         mPaint.setStrokeWidth(4);
-        canvas.save();
-        canvas.rotate((float) Math.toDegrees(secondAngle), centerX, centerY);
-        canvas.drawLine(centerX, centerY, centerX, centerY - radius * 0.9f, mPaint);
-        canvas.restore();
+
+        float endX = (float) (centerX + (width * 0.45f) * Math.cos(secondAngle - Math.PI / 2));
+        float endY = (float) (centerY + (height * 0.45f) * Math.sin(secondAngle - Math.PI / 2));
+
+        canvas.drawLine(centerX, centerY, endX, endY, mPaint);
     }
 }
