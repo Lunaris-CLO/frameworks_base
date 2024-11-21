@@ -7055,6 +7055,12 @@ public final class Settings {
         public static final String QS_HEADER_CLOCK_SIZE = "qs_header_clock_size";
 
         /**
+         * Clock font color
+         * @hide
+         */
+        public static final String STATUS_BAR_CLOCK_COLOR = "status_bar_clock_color";
+
+        /**
          * @hide
          */
         public static final String STATUSBAR_EXTRA_PADDING_START = "statusbar_extra_padding_start";

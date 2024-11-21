@@ -47,6 +47,9 @@ import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import com.android.settingslib.Utils;
+import android.view.ContextThemeWrapper;
+import android.graphics.Typeface;
 
 import com.android.settingslib.Utils;
 import androidx.annotation.Nullable;
@@ -117,11 +120,16 @@ public class Clock extends TextView implements
             "system:" + Settings.System.STATUS_BAR_CLOCK_SIZE;
     public static final String QS_HEADER_CLOCK_SIZE =
             "system:" + Settings.System.QS_HEADER_CLOCK_SIZE;
+    public static final String STATUS_BAR_CLOCK_COLOR =
+            "system:" + Settings.System.STATUS_BAR_CLOCK_COLOR;
 
     private int mClockSize;
     private int mClockSizeQsHeader;
 
     private final UserTracker mUserTracker;
+
+    public int DEFAULT_CLOCK_COLOR = 0xffffffff;
+    private int mClockColor = 0xffffffff;
     private final CommandQueue mCommandQueue;
     private int mCurrentUserId;
 
@@ -287,7 +295,8 @@ public class Clock extends TextView implements
                     STATUS_BAR_CLOCK_AUTO_HIDE_HDURATION,
                     STATUS_BAR_CLOCK_AUTO_HIDE_SDURATION,
                     STATUS_BAR_CLOCK_SIZE,
-                    QS_HEADER_CLOCK_SIZE);
+                    QS_HEADER_CLOCK_SIZE,
+                    STATUS_BAR_CLOCK_COLOR);
             mCommandQueue.addCallback(this);
             if (mShowDark) {
                 Dependency.get(DarkIconDispatcher.class).addDarkReceiver(this);
@@ -304,6 +313,7 @@ public class Clock extends TextView implements
         // Make sure we update to the current time
         updateShowSeconds();
         mContext.getMainExecutor().execute(() -> {
+            updateClockColor();
             updateClock();
             updateClockSize();
             updateClockVisibility();
@@ -536,6 +546,11 @@ public class Clock extends TextView implements
                         TunerService.parseInteger(newValue, 14);
                 updateClockSize();
                 break;
+            case STATUS_BAR_CLOCK_COLOR:
+                mClockColor =
+                        TunerService.parseInteger(newValue, DEFAULT_CLOCK_COLOR);
+                updateClockColor();
+                break;
             default:
                 break;
         }
@@ -562,7 +577,21 @@ public class Clock extends TextView implements
     @Override
     public void onDarkChanged(ArrayList<Rect> areas, float darkIntensity, int tint) {
         mNonAdaptedColor = DarkIconDispatcher.getTint(areas, this, tint);
-        setTextColor(mClockBgOn ? Color.WHITE : mNonAdaptedColor);
+        if (mClockColor == 0xFFFFFFFF) {
+            setTextColor(mNonAdaptedColor);
+        } else {
+            setTextColor(mClockColor);
+        }
+    }
+    // Update text color based when shade scrim changes color.
+    public void onColorsChanged(boolean lightTheme) {
+        final Context context = new ContextThemeWrapper(mContext,
+                lightTheme ? R.style.Theme_SystemUI_LightWallpaper : R.style.Theme_SystemUI);
+        if (mClockColor == 0xFFFFFFFF) {
+            setTextColor(Utils.getColorAttrDefaultColor(context, R.attr.wallpaperTextColor));
+        } else {
+            setTextColor(mClockColor);
+        }
     }
 
     @Override
@@ -832,5 +861,14 @@ public class Clock extends TextView implements
         } else {
             setTextSize(mClockSize);
         }
+    }
+
+    private void updateClockColor() {
+        if (mClockColor == 0xFFFFFFFF) {
+            setTextColor(mNonAdaptedColor);
+        } else {
+            setTextColor(mClockColor);
+        }
+   	   updateClock();
     }
 }
