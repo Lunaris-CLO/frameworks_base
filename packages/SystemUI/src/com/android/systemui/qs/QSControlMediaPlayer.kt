@@ -48,7 +48,6 @@ import com.android.systemui.animation.DialogCuj
 import com.android.systemui.animation.DialogTransitionAnimator
 import com.android.systemui.animation.Expandable
 import com.android.systemui.animation.view.LaunchableLinearLayout
-import com.android.systemui.colorextraction.SysuiColorExtractor
 import com.android.systemui.media.dialog.MediaOutputDialogManager
 import com.android.systemui.statusbar.NotificationMediaManager
 import com.android.systemui.util.MediaSessionManagerHelper
@@ -152,27 +151,22 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
                 Expandable.fromView(view).dialogController()
             )
     }
-    
-    fun updateMedia() {
-        // getMediaBackgroundColor is somehow delayed, update twice
-        // to fetch the updated color
-        updateMediaState()
-        postDelayed({
-            updateMediaState()
-        }, 500)
-    }
 
     override fun onMediaMetadataChanged() {
-        updateMedia()
+        updateMediaState()
     }
 
     override fun onPlaybackStateChanged() {
-        updateMedia()
+        updateMediaState()
+    }
+    
+    override fun onMediaColorsChanged() {
+        updateMediaState()
     }
     
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        updateMedia()
+        updateMediaState()
     }
 
     private fun updateMediaState() {
@@ -180,7 +174,7 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
         btnPlay?.setImageResource(if (isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play)
 
         val mediaIcon = Dependency.get(NotificationMediaManager::class.java).getMediaIcon()
-        val mediaColor = Dependency.get(SysuiColorExtractor::class.java).getMediaBackgroundColor()
+        val mediaColor = sessionHelper.getMediaColor()
 
         val cornerRadius = resources.getDimension(R.dimen.qs_controls_media_corner_radius)
         val albumArt = sessionHelper.getMediaMetadata()?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
