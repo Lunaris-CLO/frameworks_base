@@ -171,7 +171,6 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     private boolean mIsLongPress = false;
 
     private boolean mLockscreenWidgetsEnabled;
-    private String mLastMediaPkg = "";
 
     final ConfigurationListener mConfigurationListener = new ConfigurationListener() {
         @Override
@@ -567,11 +566,17 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     }
     
     private void showMediaDialog(View view) {
-        if (TextUtils.isEmpty(mLastMediaPkg)) return; // Return if null or empty
+        String lastMediaPkg = getLastUsedMedia();
+        if (TextUtils.isEmpty(lastMediaPkg)) return; // Return if null or empty
         mHandler.post(() -> {
-            ((LockScreenWidgets) mView).showMediaDialog(view, mLastMediaPkg);
+            ((LockScreenWidgets) mView).showMediaDialog(view, lastMediaPkg);
             VibrationUtils.triggerVibration(mContext, 2); // Trigger vibration
         });
+    }
+    
+    private String getLastUsedMedia() {
+        return Settings.System.getString(mContext.getContentResolver(),
+                    "media_session_last_package_name");
     }
 
     private void dispatchMediaKeyWithWakeLockToMediaSession(final int keycode) {
@@ -588,13 +593,6 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     }
 
     private void updateMediaPlaybackState() {
-        if (mMediaSessionManagerHelper != null &&
-             mMediaSessionManagerHelper.getActiveLocalMediaController() != null) {
-            String pkgName = mMediaSessionManagerHelper.getActiveLocalMediaController().getPackageName();
-            if (pkgName != null || !pkgName.isEmpty()) {
-                mLastMediaPkg = pkgName;
-            }
-        }
         boolean isPlaying = mMediaSessionManagerHelper.isMediaPlaying();
         int stateIcon = isPlaying ? R.drawable.ic_media_pause : R.drawable.ic_media_play;
         if (mediaButton != null) {
