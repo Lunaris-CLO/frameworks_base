@@ -58,7 +58,6 @@ import com.android.systemui.Dependency;
 import com.android.systemui.animation.Expandable;
 import com.android.systemui.animation.view.LaunchableImageView;
 import com.android.systemui.animation.view.LaunchableFAB;
-import com.android.systemui.media.dialog.MediaOutputDialogManager;
 import com.android.systemui.plugins.ActivityStarter;
 import com.android.systemui.plugins.statusbar.StatusBarStateController;
 import com.android.systemui.bluetooth.qsdialog.BluetoothTileDialogViewModel;
@@ -134,7 +133,6 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     private final DataUsageController mDataController;
     private final FlashlightController mFlashlightController;
     private final InternetDialogManager mInternetDialogManager;
-    private final MediaOutputDialogManager mMediaOutputDialogManager;
     private final NetworkController mNetworkController;
     private final StatusBarStateController mStatusBarStateController;
     private final MediaSessionManagerHelper mMediaSessionManagerHelper;
@@ -173,6 +171,7 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     private boolean mIsLongPress = false;
 
     private boolean mLockscreenWidgetsEnabled;
+    private String mLastMediaPkg = "";
 
     final ConfigurationListener mConfigurationListener = new ConfigurationListener() {
         @Override
@@ -196,7 +195,6 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
         mConfigurationController = Dependency.get(ConfigurationController.class);
         mFlashlightController = Dependency.get(FlashlightController.class);
         mInternetDialogManager = Dependency.get(InternetDialogManager.class);
-        mMediaOutputDialogManager = Dependency.get(MediaOutputDialogManager.class);
         mStatusBarStateController = Dependency.get(StatusBarStateController.class);
         mBluetoothController = Dependency.get(BluetoothController.class);
         mNetworkController = Dependency.get(NetworkController.class);
@@ -569,12 +567,11 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     }
     
     private void showMediaDialog(View view) {
-        if (!mMediaSessionManagerHelper.isMediaPlaying()) return;
-        mHandler.post(() -> 
-            mMediaOutputDialogManager.createAndShow(
-                mMediaSessionManagerHelper.getActiveLocalMediaController().getPackageName(), 
-                true, view, UserHandle.of(UserHandle.USER_CURRENT), null));
-        VibrationUtils.triggerVibration(mContext, 2);
+        if (TextUtils.isEmpty(mLastMediaPkg)) return; // Return if null or empty
+        mHandler.post(() -> {
+            ((LockScreenWidgets) mView).showMediaDialog(view, mLastMediaPkg);
+            VibrationUtils.triggerVibration(mContext, 2); // Trigger vibration
+        });
     }
 
     private void dispatchMediaKeyWithWakeLockToMediaSession(final int keycode) {
@@ -591,6 +588,13 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
     }
 
     private void updateMediaPlaybackState() {
+        if (mMediaSessionManagerHelper != null &&
+             mMediaSessionManagerHelper.getActiveLocalMediaController() != null) {
+            String pkgName = mMediaSessionManagerHelper.getActiveLocalMediaController().getPackageName();
+            if (pkgName != null || !pkgName.isEmpty()) {
+                mLastMediaPkg = pkgName;
+            }
+        }
         boolean isPlaying = mMediaSessionManagerHelper.isMediaPlaying();
         int stateIcon = isPlaying ? R.drawable.ic_media_pause : R.drawable.ic_media_play;
         if (mediaButton != null) {
