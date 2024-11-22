@@ -49,7 +49,11 @@ open class SideLabelTileLayout(
                     context.resources.getInteger(R.integer.small_land_lockscreen_quick_settings_max_rows)
                 }
                 qsWidgetsEnabled -> {
-                    if (maxRows > 2 && !isMusicWidgetEnabled) 2 else maxRows
+                    if (isMusicWidgetEnabled) {
+                        if (maxRows > 4) 4 else maxRows
+                    } else {
+                        if (maxRows > 2) 2 else maxRows
+                    }
                 }
                 else -> maxRows
             }
