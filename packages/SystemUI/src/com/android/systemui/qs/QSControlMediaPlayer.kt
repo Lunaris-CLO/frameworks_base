@@ -152,7 +152,6 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     }
     
     fun updateMedia() {
-        updateMediaState()
         postDelayed({
             updateMediaState()
         }, 250)
