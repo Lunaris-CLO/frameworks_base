@@ -32,4 +32,9 @@ public class TileUtils {
             && context.getResources().getConfiguration().orientation 
             != Configuration.ORIENTATION_LANDSCAPE;
    }
+   
+   public static boolean isQsWidgetsPlayerEnabled(Context context) {
+        return Settings.System.getIntForUser(context.getContentResolver(), 
+            "qs_widgets_player_enabled",0, UserHandle.USER_CURRENT) != 0;
+   }
 }
