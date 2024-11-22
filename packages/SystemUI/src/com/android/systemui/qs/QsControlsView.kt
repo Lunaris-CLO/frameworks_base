@@ -22,6 +22,8 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.NonNull
 
+import com.android.systemui.res.R
+
 class QsControlsView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -35,6 +37,10 @@ class QsControlsView @JvmOverloads constructor(
         if (visibility == View.VISIBLE && isAttachedToWindow) {
             controller?.updateResources()
         }
+    }
+    
+    fun updateResources() {
+        controller?.updateResources()
     }
 
     override fun onFinishInflate() {
@@ -54,6 +60,14 @@ class QsControlsView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        controller?.updateResources()
+        if (TileUtils.isQsWidgetsEnabled(context)) {
+            val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            when (id) {
+                R.id.qs_controls_layout_shade -> {
+                    visibility = if (isLandscape) VISIBLE else GONE
+                }
+            }
+            updateResources()
+        }
     }
 }

@@ -77,6 +77,10 @@
     <dimen name="qs_controls_widgets_container_margin_end">0dp</dimen>
     <dimen name="qs_slider_swipe_threshold_dp">40dp</dimen>
     <dimen name="qs_controls_tile_corner_radius">100dp</dimen>
+    <dimen name="qs_controls_media_corner_radius">28dp</dimen>
+    <dimen name="qs_control_media_margin_horizontal">10dp</dimen>
+    <dimen name="qs_control_media_margin_vertical">10dp</dimen>
+    <dimen name="qs_controls_media_height">158dp</dimen>
     
     <!-- Face unlock indicator -->
     <dimen name="face_unlock_indicator_padding_vertical">12dp</dimen>
