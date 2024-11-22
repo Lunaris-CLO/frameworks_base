@@ -30,7 +30,7 @@
                 layout="@layout/qs_controls_tile_access" />
         </LinearLayout>
 
-        <LinearLayout
+        <com.android.systemui.qs.QsCustomViewPager
             android:id="@+id/qs_controls_sliders"
             android:layout_width="0dp"
             android:layout_height="@dimen/qs_controls_center_height"
@@ -38,11 +38,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_default="percent"
-            app:layout_constraintWidth_percent="0.5">
-            <include
-                android:id="@+id/qs_controls_sliders"
-                layout="@layout/qs_controls_sliders" />
-        </LinearLayout>
+            app:layout_constraintWidth_percent="0.5" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.android.systemui.qs.QsControlsView>
