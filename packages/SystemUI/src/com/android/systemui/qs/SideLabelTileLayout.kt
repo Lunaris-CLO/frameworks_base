@@ -40,6 +40,7 @@ open class SideLabelTileLayout(
                     isSmallLandscapeLockscreenEnabled &&
                     mContext.resources.getBoolean(R.bool.is_small_screen_landscape)
             val qsWidgetsEnabled = TileUtils.isQsWidgetsEnabled(mContext)
+            val isMusicWidgetEnabled = TileUtils.isQsWidgetsPlayerEnabled(mContext)
             
             val maxRows = context.resources.getInteger(R.integer.quick_settings_max_rows_custom)
             
@@ -48,7 +49,7 @@ open class SideLabelTileLayout(
                     context.resources.getInteger(R.integer.small_land_lockscreen_quick_settings_max_rows)
                 }
                 qsWidgetsEnabled -> {
-                    if (maxRows > 2) 2 else maxRows
+                    if (maxRows > 2 && !isMusicWidgetEnabled) 2 else maxRows
                 }
                 else -> maxRows
             }
