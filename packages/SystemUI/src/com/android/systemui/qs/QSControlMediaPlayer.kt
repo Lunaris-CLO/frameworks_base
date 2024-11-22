@@ -30,6 +30,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSessionLegacyHelper
 import android.os.SystemClock
 import android.os.UserHandle
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.widget.ImageButton
@@ -62,7 +63,6 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     private var titleTV: TextView? = null
     private var artistTV: TextView? = null
     private var container: View? = null
-    private var lastMediaPackage: String = "" 
 
     private val sessionHelper: MediaSessionManagerHelper = MediaSessionManagerHelper.getInstance(context)
     private val activityLauncherUtils: ActivityLauncherUtils = ActivityLauncherUtils(context)
@@ -112,8 +112,13 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
         container?.background = null
     }
     
+    private fun getLastMediaPackage(): String {
+        return Settings.System.getString(context.contentResolver,
+                    "media_session_last_package_name")
+    }
+    
     private fun launchMediaApp() {
-        lastMediaPackage?.takeIf { it.isNotEmpty() }?.let {
+        getLastMediaPackage()?.takeIf { it.isNotEmpty() }?.let {
             activityLauncherUtils.launchMediaPlayerApp(it)
         }
     }
@@ -138,17 +143,13 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     }
 
     private fun showMediaDialog(view: View) {
-        val packageName = lastMediaPackage.takeIf { it.isNotEmpty() } ?: return
+        val packageName = getLastMediaPackage().takeIf { it.isNotEmpty() } ?: return
         Dependency.get(MediaOutputDialogManager::class.java)
             .createAndShowWithController(
                 packageName,
                 true,
                 Expandable.fromView(view).dialogController()
             )
-    }
-    
-    private fun getMediaPackageName(): String {
-        return sessionHelper.getActiveLocalMediaController()?.packageName ?: ""
     }
     
     fun updateMedia() {
@@ -166,10 +167,6 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     }
 
     private fun updateMediaState() {
-        val packageName = getMediaPackageName()
-        if (!packageName.isNullOrEmpty()) {
-            lastMediaPackage = packageName
-        }
         val isPlaying = sessionHelper.isMediaPlaying()
         btnPlay?.setImageResource(if (isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play)
 
