@@ -16,6 +16,7 @@
 package com.android.systemui.qs
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Color
@@ -153,9 +154,12 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     }
     
     fun updateMedia() {
+        // getMediaBackgroundColor is somehow delayed, update twice
+        // to fetch the updated color
+        updateMediaState()
         postDelayed({
             updateMediaState()
-        }, 250)
+        }, 500)
     }
 
     override fun onMediaMetadataChanged() {
@@ -163,6 +167,11 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
     }
 
     override fun onPlaybackStateChanged() {
+        updateMedia()
+    }
+    
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
         updateMedia()
     }
 
@@ -179,12 +188,11 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
         val artist = sessionHelper.getMediaMetadata()?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: ""
 
         titleTV?.apply {
-            text = title
-            isSelected = true
+            text = if (isPlaying) title else context.getString(R.string.no_media_playing)
         }
-        artistTV?.text = artist
+        artistTV?.text = if (isPlaying) artist else ""
 
-        if (albumArt != null) {
+        if (albumArt != null && isPlaying) {
             val roundedDrawable = ShapeDrawable(RoundRectShape(
                 FloatArray(8) { cornerRadius }, null, null
             )).apply {
@@ -203,7 +211,7 @@ class QSControlMediaPlayer(context: Context, attrs: AttributeSet) :
         } else {
             container?.setBackgroundResource(R.drawable.qs_media_rounded_background)
         }
-        if (mediaIcon != null) {
+        if (mediaIcon != null && isPlaying) {
             playerIcon?.setImageIcon(mediaIcon)
         } else {
             playerIcon?.setImageDrawable(null)
