@@ -99,6 +99,7 @@ public class QSPanel extends LinearLayout implements Tunable {
 
     @Nullable
     protected View mFooter;
+    private View mQsControlsLayoutShade;
 
     @Nullable
     private PageIndicator mFooterPageIndicator;
@@ -484,6 +485,7 @@ public class QSPanel extends LinearLayout implements Tunable {
     protected void onFinishInflate() {
         super.onFinishInflate();
         mFooter = findViewById(R.id.qs_footer);
+        mQsControlsLayoutShade = findViewById(R.id.qs_controls_layout_shade);
     }
 
     private void updateHorizontalLinearLayoutMargins() {
@@ -518,6 +520,8 @@ public class QSPanel extends LinearLayout implements Tunable {
 
     private void switchAllContentToParent(ViewGroup parent, QSTileLayout newLayout) {
         int index = parent == this ? mMovableContentStartIndex : 0;
+        boolean isLandscape = mContext.getResources().getConfiguration().orientation 
+            == Configuration.ORIENTATION_LANDSCAPE;
 
         if (mBrightnessView != null && mTop) {
             switchToParent(mBrightnessView, parent, index);
@@ -538,6 +542,13 @@ public class QSPanel extends LinearLayout implements Tunable {
             switchToParent(mFooter, parent, index);
             index++;
         }
+
+        if (mQsControlsLayoutShade != null 
+            && TileUtils.isQsWidgetsEnabled(mContext) && isLandscape) {
+            switchToParent(mQsControlsLayoutShade, parent, index);
+            index++;
+        }
+
     }
 
     private void switchToParent(View child, ViewGroup parent, int index) {
@@ -546,7 +557,7 @@ public class QSPanel extends LinearLayout implements Tunable {
 
     /** Call when orientation has changed and MediaHost needs to be adjusted. */
     private void reAttachMediaHost(ViewGroup hostView, boolean horizontal) {
-        if (!mUsingMediaPlayer) {
+        if (!mUsingMediaPlayer || TileUtils.isQsWidgetsPlayerEnabled(mContext)) {
             // If the host view was attached, detach it.
             ViewGroup parent = (ViewGroup) hostView.getParent();
             if (parent != null) {
