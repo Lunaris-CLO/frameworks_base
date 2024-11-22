@@ -16,6 +16,7 @@
 package com.android.systemui.qs
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -23,25 +24,61 @@ import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
 import com.android.systemui.res.R
+import com.android.systemui.util.MediaSessionManagerHelper
 
 class QsCustomViewPager @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : ViewPager(context, attrs) {
+) : ViewPager(context, attrs), MediaSessionManagerHelper.MediaMetadataListener {
+
+    private val sessionHelper: MediaSessionManagerHelper = MediaSessionManagerHelper.getInstance(context)
 
     private val layouts = mutableListOf(
         R.layout.qs_controls_sliders
     )
 
     init {
-        if (TileUtils.isQsWidgetsPlayerEnabled(context)) {
+        if (isPlayerWidgetEnabled()) {
             layouts.add(R.layout.qs_controls_media)
         }
     }
 
+    fun isPlayerWidgetEnabled(): Boolean {
+        return TileUtils.isQsWidgetsPlayerEnabled(context)
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        sessionHelper.addMediaMetadataListener(this)
         setupPager()
+        updateViewPagerState()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        sessionHelper.removeMediaMetadataListener(this)
+    }
+
+    override fun onMediaMetadataChanged() {
+        updateViewPagerState()
+    }
+
+    override fun onPlaybackStateChanged() {
+        updateViewPagerState()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateViewPagerState()
+    }
+
+    private fun updateViewPagerState() {
+        if (sessionHelper.isMediaPlaying() && isPlayerWidgetEnabled()) {
+            val mediaPageIndex = layouts.indexOf(R.layout.qs_controls_media)
+            if (currentItem != mediaPageIndex) {
+                currentItem = mediaPageIndex
+            }
+        }
     }
 
     private fun setupPager() {
