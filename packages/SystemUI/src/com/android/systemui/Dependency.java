@@ -61,7 +61,6 @@ import com.android.systemui.tuner.TunerService;
 
 import com.android.systemui.plugins.ActivityStarter;
 import com.android.systemui.bluetooth.qsdialog.BluetoothTileDialogViewModel;
-import com.android.systemui.colorextraction.SysuiColorExtractor;
 import com.android.systemui.statusbar.connectivity.AccessPointController;
 import com.android.systemui.statusbar.connectivity.NetworkController;
 import com.android.systemui.qs.QSImpl;
@@ -180,7 +179,6 @@ public class Dependency {
     @Inject Lazy<BluetoothTileDialogViewModel> mBluetoothTileDialogViewModel;
     @Inject Lazy<QSImpl> mQSImpl;
     @Inject Lazy<ScrimController> mScrimController;
-    @Inject Lazy<SysuiColorExtractor> mSysuiColorExtractor;
 
     @Inject
     public Dependency() {
@@ -240,7 +238,6 @@ public class Dependency {
         mProviders.put(ActivityStarter.class, mActivityStarter::get);
         mProviders.put(QSImpl.class, mQSImpl::get);
         mProviders.put(ScrimController.class, mScrimController::get);
-        mProviders.put(SysuiColorExtractor.class, mSysuiColorExtractor::get);
 
         Dependency.setInstance(this);
     }
