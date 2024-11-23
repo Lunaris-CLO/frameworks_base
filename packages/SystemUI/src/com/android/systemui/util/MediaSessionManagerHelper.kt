@@ -15,7 +15,9 @@
  */
 package com.android.systemui.util
 
+import android.app.WallpaperColors
 import android.content.Context
+import android.content.res.Configuration
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -23,8 +25,7 @@ import android.media.session.PlaybackState
 import android.provider.Settings
 import android.text.TextUtils
 
-import com.android.systemui.colorextraction.SysuiColorExtractor
-import com.android.systemui.Dependency
+import com.android.systemui.monet.ColorScheme
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.Dispatchers.Main
@@ -43,6 +44,7 @@ class MediaSessionManagerHelper private constructor(private val context: Context
     private val listeners: MutableSet<MediaMetadataListener> = mutableSetOf()
     private var mediaMetadata: MediaMetadata? = null
     private var currMediaArtColor: Int = 0
+    private var mWallpaperColors: WallpaperColors? = null
 
     private val mediaControllerCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
@@ -76,9 +78,22 @@ class MediaSessionManagerHelper private constructor(private val context: Context
     }
     
     fun updateMediaColors() {
-        val mediaArtColor = Dependency.get(SysuiColorExtractor::class.java).getMediaBackgroundColor()
-        if (currMediaArtColor != mediaArtColor) {
-            currMediaArtColor = mediaArtColor
+        val bitmap = getMediaMetadata()?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+        val wallpaperColors = bitmap?.let { WallpaperColors.fromBitmap(it) }
+        if (wallpaperColors == null || wallpaperColors.equals(mWallpaperColors)) return
+        val config = context.resources.configuration
+        val currentNightMode = config.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isDarkThemeOn = currentNightMode == Configuration.UI_MODE_NIGHT_YES
+        
+        val mCurrentColorScheme = ColorScheme(wallpaperColors, isDarkThemeOn)
+        val newMediaArtColor = if (isDarkThemeOn) {
+            mCurrentColorScheme.accent1.s100
+        } else {
+            mCurrentColorScheme.accent1.s800
+        }
+        if (currMediaArtColor != newMediaArtColor) {
+            currMediaArtColor = newMediaArtColor
+            mWallpaperColors = wallpaperColors
             notifyListeners { it.onMediaColorsChanged() }
         }
     }
@@ -89,8 +104,8 @@ class MediaSessionManagerHelper private constructor(private val context: Context
             listeners.add(it)
             if (wasEmpty) {
                 startPeriodicUpdate()
-                notifyListeners()
             }
+            notifyListeners()
         }
     }
     
@@ -118,6 +133,7 @@ class MediaSessionManagerHelper private constructor(private val context: Context
         listeners.forEach {
             it.onMediaMetadataChanged()
             it.onPlaybackStateChanged()
+            it.onMediaColorsChanged()
         }
     }
 
