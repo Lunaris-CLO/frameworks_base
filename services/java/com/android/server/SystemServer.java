@@ -439,9 +439,6 @@ public final class SystemServer implements Dumpable {
     private static final String PROFILING_SERVICE_JAR_PATH =
             "/apex/com.android.profiling/javalib/service-profiling.jar";
 
-    private static final String SLEEP_MODE_SERVICE_CLASS =
-            "com.android.server.power.SleepModeService";
-
     private static final String TETHERING_CONNECTOR_CLASS = "android.net.ITetheringConnector";
 
     private static final String PERSISTENT_DATA_BLOCK_PROP = "ro.frp.pst";
@@ -3066,7 +3063,7 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         t.traceBegin("SleepModeService");
-        mSystemServiceManager.startService(SLEEP_MODE_SERVICE_CLASS);
+        mSystemServiceManager.startService(SleepModeService.class.getName());
         t.traceEnd();
 
         t.traceBegin("HealthConnectManagerService");
