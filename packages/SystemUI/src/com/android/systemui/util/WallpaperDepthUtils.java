@@ -128,7 +128,11 @@ public class WallpaperDepthUtils {
                         return;
                     }
                     mDozing = dozing;
-                    updateDepthWallpaperVisibility();
+                    if (mDozing) {
+                        hideDepthWallpaper();
+                    } else {
+                        updateDepthWallpaperVisibility();
+                    }
                 }
             };
 
