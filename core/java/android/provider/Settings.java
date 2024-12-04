@@ -13884,27 +13884,6 @@ public final class Settings {
         public static final String PULSE_ON_NEW_TRACKS = "pulse_on_new_tracks";
 
         /**
-         * Whether to show artist and title on ambient/lock screen on new music tracks
-         * 0 - don't show track info
-         * 1 - show track info on bottom of Ambient Display (Pixel style)
-         * 2 - show track info within cLock widget (AOSP style)
-         * @hide
-         */
-        public static final String AMBIENT_MUSIC_TICKER = "ambient_music_ticker";
-
-        /**
-         * Music ticker icon type
-         * @hide
-         */
-        public static final String AMBIENT_MUSIC_TICKER_ICON = "ambient_music_ticker_icon";
-
-        /**
-         * Music ticker animation
-         * @hide
-         */
-        public static final String AMBIENT_MUSIC_TICKER_USE_ANIMATION = "ambient_music_ticker_use_animation";
-
-        /**
          * Whether to use black theme for dark mode
          * @hide
          */
