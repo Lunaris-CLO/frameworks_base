@@ -55,7 +55,8 @@ public class RisingSettingsConstants {
         SETTINGS_DASHBOARD_BACKGROUND_STYLE,
         SETTINGS_DASHBOARD_IOCON_STYLES,
         SETTINGS_DASHBOARD_ICON_COLOR,
-        SHOW_CONTEXTUAL_DASHBOARD_MESSAGES
+        SHOW_CONTEXTUAL_DASHBOARD_MESSAGES,
+        "lockscreen_widgets_style"
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
