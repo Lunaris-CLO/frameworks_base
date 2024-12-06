@@ -405,6 +405,9 @@ public class LockScreenWidgetsController implements OmniJawsClient.OmniJawsObser
             case 2:
                 bgRes = R.drawable.lockscreen_widget_background_square;
                 break;
+            case 3:
+                bgRes = R.drawable.lockscreen_widget_background_circle_semi;
+                break;
         }
         iv.setBackgroundResource(bgRes);
         setButtonActiveState(iv, null, false);
