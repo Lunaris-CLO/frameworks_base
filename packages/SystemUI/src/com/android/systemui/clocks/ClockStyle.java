@@ -55,7 +55,7 @@ public class ClockStyle extends RelativeLayout implements TunerService.Tunable {
             R.layout.keyguard_clock_life,
             R.layout.keyguard_clock_word,
             R.layout.keyguard_clock_encode,
-	    R.layout.keyguard_clock_moto,
+	        R.layout.keyguard_clock_moto,
             R.layout.keyguard_clock_nos3,
             R.layout.keyguard_clock_analog
     };
