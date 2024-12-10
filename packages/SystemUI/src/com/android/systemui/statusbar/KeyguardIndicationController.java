@@ -1193,19 +1193,20 @@ public class KeyguardIndicationController {
                     SpannableStringBuilder indicationBuilder = new SpannableStringBuilder();
 
                     switch (getAmbientShowSettings()) {
-                        case 1: // Show battery level
+                        case 0: // Show battery level
+                        default:
                             appendIcons(indicationBuilder, batteryLevel, batteryIcon, ambientShowSettingsIcon());
                             newIndication = indicationBuilder;
                             break;
 
-                        case 2: // Battery level & battery temperature
+                        case 1: // Battery level & battery temperature
                             appendIcons(indicationBuilder, batteryLevel, batteryIcon, ambientShowSettingsIcon());
                             appendWithSeparator(indicationBuilder, " | ");
                             appendIcons(indicationBuilder, batteryTemp, temperatureIcon, ambientShowSettingsIcon());
                             newIndication = indicationBuilder;
                             break;
 
-                        case 3: // Battery level, battery temperature & CPU temperature
+                        case 2: // Battery level, battery temperature & CPU temperature
                             appendIcons(indicationBuilder, batteryLevel, batteryIcon, ambientShowSettingsIcon());
                             appendWithSeparator(indicationBuilder, " | ");
                             appendIcons(indicationBuilder, batteryTemp, temperatureIcon, ambientShowSettingsIcon());
@@ -1214,11 +1215,8 @@ public class KeyguardIndicationController {
                             newIndication = indicationBuilder;
                             break;
 
-                        case 0: // Hidden
-                        default:
-                            newIndication = "";
-                            break;
                     }
+                    
                     if (showBatteryBarAlways) {
                         mBatteryBar.setVisibility(View.VISIBLE);
                         mBatteryBar.setBatteryPercent(mBatteryLevel);
