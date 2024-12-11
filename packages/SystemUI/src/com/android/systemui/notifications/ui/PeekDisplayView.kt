@@ -247,9 +247,13 @@ class PeekDisplayView @JvmOverloads constructor(
             activityStarter.startActivity(it, true)
         }
     }
+    
+    fun resetNotificationShelf() {
+        notificationAdapter.clearSelection()
+        notificationShelf?.scrollToPosition(0)
+    }
 
     fun hideNotificationCard() {
-        notificationAdapter.clearSelection()
         notificationCard?.animate()
             ?.scaleX(0.8f)
             ?.scaleY(0.8f)
