@@ -60,6 +60,7 @@ public class RisingSettingsConstants {
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
+        "peek_display_style"
     };
     
     public static final String[] SYSTEM_SETTINGS_NOTIFY_ONLY_KEYS = {
