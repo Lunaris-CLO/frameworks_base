@@ -35,4 +35,6 @@
 
     <!-- Keyguard battery bar color -->
     <color name="ambient_batterybar_color">@android:color/system_accent1_600</color>
+
+    <color name="qs_clock_text_color">#ff000000</color>
 </resources>
