@@ -29,6 +29,7 @@ public class RisingSettingsConstants {
     public static final String LOCKSCREEN_WIDGETS = "lockscreen_widgets";
     public static final String LOCKSCREEN_WIDGETS_EXTRAS = "lockscreen_widgets_extras";
     public static final String QS_WIDGETS_ENABLED = "qs_widgets_enabled";
+    public static final String CLOCK_STYLE = "clock_style";
     public static final String SETTINGS_DASHBOARD_BACKGROUND_ARROW = "settings_dashboard_background_arrow";
     public static final String SETTINGS_DASHBOARD_BACKGROUND_SHOWN = "settings_dashboard_background_shown";
     public static final String SETTINGS_DASHBOARD_ARROW_COLOR = "settings_dashboard_arrow_color";
@@ -60,6 +61,7 @@ public class RisingSettingsConstants {
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
+        CLOCK_STYLE,
         "peek_display_style"
     };
     
