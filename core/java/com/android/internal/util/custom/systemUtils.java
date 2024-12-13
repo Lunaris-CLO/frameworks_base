@@ -291,6 +291,13 @@ public class systemUtils {
                 .show();
     }
 
+    public static void restartSystemUI(Context context) {
+        ContentResolver resolver = context.getContentResolver();
+        int currentValue = Settings.System.getInt(resolver, "system_ui_restart", 0);
+        int newValue = (currentValue == 0) ? 1 : 0;
+        Settings.System.putInt(resolver, "system_ui_restart", newValue);
+    }
+
     public static void restartProcess(Context context, String processName) {
         new RestartTask(context, processName).execute();
     }
