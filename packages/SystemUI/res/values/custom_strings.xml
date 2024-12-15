@@ -50,4 +50,8 @@
     <!-- Smart Pixels QS Tile -->
     <string name="quick_settings_smart_pixels">Smart Pixels</string>
     <string name="quick_settings_smart_pixels_on_power_save">Auto-enabled Smart Pixels</string>
+    
+    <!-- Now bar -->
+    <string name="nowbar_no_media">No media playing</string>
+    <string name="nowbar_unknown_title">Unknown title</string>
 </resources>
