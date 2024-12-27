@@ -126,7 +126,7 @@ class LockSettingsStorage {
 
     @VisibleForTesting
     public boolean isAutoPinConfirmSettingEnabled(int userId) {
-        return true;
+        return getBoolean(LockPatternUtils.AUTO_PIN_CONFIRM, false, userId);
     }
 
     @VisibleForTesting
