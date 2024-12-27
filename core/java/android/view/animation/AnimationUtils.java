@@ -54,6 +54,7 @@ public class AnimationUtils {
      */
     private static final int TOGETHER = 0;
     private static final int SEQUENTIALLY = 1;
+    private static final long ANIMATION_PIE_DELAY = 500L;
 
     private static boolean sExpectedPresentationTimeFlagValue;
     static {
@@ -233,12 +234,14 @@ public class AnimationUtils {
     private static Animation getActivityOpenEnterAnim() {
         AnimationSet animationSet = new AnimationSet(false);
         animationSet.setZAdjustment(Animation.ZORDER_TOP);
-        TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.04100001f, Animation.RELATIVE_TO_SELF, 0.0f);
+        TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 1f, Animation.RELATIVE_TO_SELF, 0.0f);
         translateAnimation.setInterpolator(fastOutSlowIn());
         translateAnimation.setDuration(425L);
+        translateAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         animationSet.addAnimation(translateAnimation);
         ClipRectAnimationF clipRectAnimationF = new ClipRectAnimationF(0.0f, 0.959f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
         clipRectAnimationF.setDuration(425L);
+        clipRectAnimationF.setStartOffset(ANIMATION_PIE_DELAY);
         clipRectAnimationF.setInterpolator(fastOutExtraSlowIn());
         animationSet.addAnimation(clipRectAnimationF);
         return animationSet;
@@ -248,10 +251,12 @@ public class AnimationUtils {
         AnimationSet animationSet = new AnimationSet(false);
         TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, -0.019999981f);
         translateAnimation.setDuration(425L);
+        translateAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         translateAnimation.setInterpolator(fastOutSlowIn());
         animationSet.addAnimation(translateAnimation);
         AlphaAnimation alphaAnimation = new AlphaAnimation(1.0f,0.9f);
         alphaAnimation.setDuration(117L);
+        alphaAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         alphaAnimation.setInterpolator(new LinearInterpolator());
         animationSet.addAnimation(alphaAnimation);
         return animationSet;
@@ -261,11 +266,12 @@ public class AnimationUtils {
         AnimationSet animationSet = new AnimationSet(false);
         TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, -0.019999981f, Animation.RELATIVE_TO_SELF, 0.0f);
         translateAnimation.setDuration(425L);
+        translateAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         translateAnimation.setInterpolator(fastOutSlowIn());
         animationSet.addAnimation(translateAnimation);
         AlphaAnimation alphaAnimation = new AlphaAnimation(0.9f,1.0f);
         alphaAnimation.setDuration(425L);
-        alphaAnimation.setStartOffset(0);
+        alphaAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         alphaAnimation.setInterpolator(activityCloseDim());
         animationSet.addAnimation(alphaAnimation);
         return animationSet;
@@ -273,12 +279,14 @@ public class AnimationUtils {
 
     private static Animation getActivityCloseExitAnim(){
         AnimationSet animationSet = new AnimationSet(false);
-        TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.04100001f);
+        TranslateAnimation translateAnimation = new TranslateAnimation(Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 1f);
         translateAnimation.setDuration(425L);
+        translateAnimation.setStartOffset(ANIMATION_PIE_DELAY);
         translateAnimation.setInterpolator(fastOutSlowIn());
         animationSet.addAnimation(translateAnimation);
         ClipRectAnimationF clipRectAnimationF = new ClipRectAnimationF(0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.959f, 1.0f, 1.0f);
         clipRectAnimationF.setDuration(425L);
+        clipRectAnimationF.setStartOffset(ANIMATION_PIE_DELAY);
         clipRectAnimationF.setInterpolator(fastOutExtraSlowIn());
         animationSet.addAnimation(clipRectAnimationF);
         return animationSet;
