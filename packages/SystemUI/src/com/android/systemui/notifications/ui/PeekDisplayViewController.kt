@@ -15,10 +15,7 @@
  */
 package com.android.systemui.notifications.ui
 
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.database.ContentObserver
 import android.net.Uri
 import android.provider.Settings
@@ -42,23 +39,19 @@ class PeekDisplayViewController private constructor() :
     private val configurationController: ConfigurationController = Dependency.get(ConfigurationController::class.java)
     private val statusBarStateController: StatusBarStateController = Dependency.get(StatusBarStateController::class.java)
 
-    private var mDozing = false
+    private val settingKeys = listOf(
+            "peek_display_style",
+            "peek_display_notifications",
+            Settings.Secure.LOCK_SCREEN_ALLOW_PRIVATE_NOTIFICATIONS
+        )
+
     private var mCallbacksRegistered = false
-    private var mScreenReceiverRegistered = false
+    private var mDozing = false
 
     private val settingsObserver: ContentObserver = object : ContentObserver(null) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             super.onChange(selfChange, uri)
             mPeekDisplayView.updatePeekDisplayState()
-        }
-    }
-
-    private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> showPeekDisplayView()
-                Intent.ACTION_SCREEN_OFF -> hidePeekDisplayView()
-            }
         }
     }
 
@@ -70,60 +63,26 @@ class PeekDisplayViewController private constructor() :
             }
             mDozing = dozing
             if (mDozing) {
-                hidePeekDisplayView()
-            } else {
-                showPeekDisplayView()
+                resetShelf()
             }
         }
     }
 
     fun setPeekDisplayView(view: PeekDisplayView) {
-        mPeekDisplayView = view as PeekDisplayView
-        mContext = mPeekDisplayView.context
+        mPeekDisplayView = view
+        mContext = mPeekDisplayView.context.applicationContext
     }
 
     fun registerCallbacks() {
         if (mCallbacksRegistered) return
         mPeekDisplayView.notificationListener.addNotificationHandler(this)
-        configurationController.addCallback(this)
         statusBarStateController.addCallback(statusBarStateListener)
         statusBarStateListener.onDozingChanged(statusBarStateController.isDozing())
-        mContext.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor("peek_display_style"), false, settingsObserver)
-        mContext.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor("peek_display_notifications"), false, settingsObserver)
-        mContext.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor(
-                Settings.Secure.LOCK_SCREEN_ALLOW_PRIVATE_NOTIFICATIONS),
-                false, settingsObserver)
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
+        configurationController.addCallback(this)
+        settingKeys.map { Settings.Secure.getUriFor(it) }.forEach { uri ->
+            mContext.contentResolver.registerContentObserver(uri, false, settingsObserver)
         }
-        mContext.registerReceiver(screenReceiver, filter, Context.RECEIVER_EXPORTED)
-        mScreenReceiverRegistered = true
         mCallbacksRegistered = true
-    }
-
-    fun unregisterCallbacks() {
-        if (!mCallbacksRegistered) return
-        mPeekDisplayView.notificationListener.removeNotificationHandler(this)
-        configurationController.removeCallback(this)
-        statusBarStateController.removeCallback(statusBarStateListener)
-        mContext.contentResolver.unregisterContentObserver(settingsObserver)
-        if (mScreenReceiverRegistered) {
-            try {
-                mContext.unregisterReceiver(screenReceiver)
-            } catch (e: IllegalArgumentException) {
-                android.util.Log.w(
-                    "PeekDisplayViewController",
-                    "screenReceiver was not registered or already unregistered."
-                )
-            } finally {
-                mScreenReceiverRegistered = false
-            }
-        }
-        mCallbacksRegistered = false
     }
 
     override fun onUiModeChanged() {
@@ -164,14 +123,18 @@ class PeekDisplayViewController private constructor() :
     }
     override fun onNotificationsInitialized() {}
 
-    fun hidePeekDisplayView() {
-        mPeekDisplayView.visibility = View.GONE
+    fun resetShelf() {
         mPeekDisplayView.hideNotificationCard()
         mPeekDisplayView.resetNotificationShelf()
     }
 
+    fun hidePeekDisplayView() {
+        mPeekDisplayView.visibility = View.GONE
+        resetShelf()
+    }
+
     fun showPeekDisplayView() {
-        if (!mPeekDisplayView.isPeekDisplayEnabled || mDozing) return
+        if (!mPeekDisplayView.isPeekDisplayEnabled) return
         mPeekDisplayView.visibility = View.VISIBLE
     }
 
