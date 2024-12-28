@@ -41,6 +41,7 @@ import com.android.internal.annotations.VisibleForTesting;
 import com.android.internal.colorextraction.ColorExtractor;
 import com.android.systemui.shade.TouchLogger;
 import com.android.systemui.util.LargeScreenUtils;
+import com.android.systemui.util.ScrimUtils;
 
 import java.util.concurrent.Executor;
 
@@ -67,6 +68,7 @@ public class ScrimView extends View {
     private Looper mExecutorLooper;
     @Nullable
     private Rect mDrawableBounds;
+    private ScrimUtils mScrimUtils;
 
     public ScrimView(Context context) {
         this(context, null);
@@ -93,6 +95,7 @@ public class ScrimView extends View {
         executeOnExecutor(() -> {
             updateColorWithTint(false);
         });
+        mScrimUtils = ScrimUtils.getInstance(context);
     }
 
     /**
@@ -294,6 +297,17 @@ public class ScrimView extends View {
                 mViewAlpha = alpha;
 
                 mDrawable.setAlpha((int) (255 * alpha));
+                if (mScrimName != null && mScrimName.equals("notifications_scrim")) {
+                    float scrimBehindAlphaKeyguard = mScrimUtils.getScrimBehindAlphaKeyguard();
+                    float notifAlpha = alpha;
+                    if (notifAlpha < scrimBehindAlphaKeyguard) {
+                        notifAlpha = 0;
+                    }
+                    float subjectAlpha = (notifAlpha > scrimBehindAlphaKeyguard)
+                        ? (1f - notifAlpha) / (1f - scrimBehindAlphaKeyguard)
+                        : 1f;
+                    mScrimUtils.setViewAlpha(subjectAlpha);
+                }
             }
         });
     }
