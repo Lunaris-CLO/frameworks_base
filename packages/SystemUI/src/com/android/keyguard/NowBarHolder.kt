@@ -35,11 +35,22 @@ class NowBarHolder @JvmOverloads constructor(
     private var mViewPager: ViewPager? = null
     private var mController: NowBarController
     private var mMediaSessionManagerHelper: MediaSessionManagerHelper
+    
+    private var isChargingStatusHandled = false
 
     private val batteryReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (isPluggedIn(intent)) {
-                mViewPager?.setCurrentItem(1)
+            when (intent.action) {
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    if (isCharging(intent) && isPluggedIn(intent) && !isChargingStatusHandled) {
+                        mViewPager?.setCurrentItem(1)
+                        isChargingStatusHandled = true
+                    }
+                }
+                Intent.ACTION_POWER_DISCONNECTED -> {
+                    mViewPager?.setCurrentItem(0)
+                    isChargingStatusHandled = false
+                }
             }
         }
     }
@@ -50,8 +61,10 @@ class NowBarHolder @JvmOverloads constructor(
         mViewPager = findViewById(R.id.nowBarViewPager)
         mViewPager?.adapter = NowBarAdapter(context)
         mViewPager?.setPageTransformer(false, PageTransitionTransformer())
-        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        context.registerReceiver(batteryReceiver, filter)
+        val filter = IntentFilter()
+        filter.addAction(Intent.ACTION_BATTERY_CHANGED)
+        filter.addAction(Intent.ACTION_POWER_DISCONNECTED)
+        context.registerReceiver(batteryReceiver, filter, Context.RECEIVER_EXPORTED)
         mMediaSessionManagerHelper = MediaSessionManagerHelper.getInstance(context)
     }
 
@@ -130,6 +143,11 @@ class NowBarHolder @JvmOverloads constructor(
                 }
             }
         }
+    }
+
+    private fun isCharging(intent: Intent): Boolean {
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        return status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
     }
 
     private fun isPluggedIn(intent: Intent): Boolean {
