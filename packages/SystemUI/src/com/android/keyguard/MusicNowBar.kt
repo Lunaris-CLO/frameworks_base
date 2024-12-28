@@ -80,14 +80,7 @@ class MusicNowBar(context: Context) : RelativeLayout(context), MediaSessionManag
         val mediaMetadata = mMediaSessionManagerHelper.getMediaMetadata()
         val isPlaying = mMediaSessionManagerHelper.isMediaPlaying()
 
-        if (!isPlaying) {
-            playPauseButton?.setImageDrawable(mContext.getDrawable(R.drawable.ic_media_play))
-            if (mediaMetadata == null) {
-                trackTitle?.text = mContext.resources.getString(R.string.nowbar_no_media)
-                trackTitle?.isSelected = true
-                setDefaultIcon()
-                setBackground(Color.BLACK)
-            }
+        if (resetMediaIfNeeded()) {
             return
         }
 
@@ -108,6 +101,18 @@ class MusicNowBar(context: Context) : RelativeLayout(context), MediaSessionManag
                 setDefaultIcon()
             }
         }
+    }
+    
+    private fun resetMediaIfNeeded(): Boolean {
+        if (!mMediaSessionManagerHelper.isMediaPlaying()) {
+            playPauseButton?.setImageDrawable(mContext.getDrawable(R.drawable.ic_media_play))
+            trackTitle?.text = mContext.resources.getString(R.string.nowbar_no_media)
+            trackTitle?.isSelected = true
+            setDefaultIcon()
+            setBackground(Color.BLACK)
+            return true
+        }
+        return false
     }
     
     private fun setDefaultIcon() {
@@ -134,7 +139,9 @@ class MusicNowBar(context: Context) : RelativeLayout(context), MediaSessionManag
     }
 
     override fun onMediaColorsChanged() {
-        updateMediaPlaybackState()
+        if (resetMediaIfNeeded()) {
+            return
+        }
         val colorScheme = mMediaSessionManagerHelper.getColorScheme()
         val color = colorScheme?.accent1?.s800 ?: Color.BLACK
         setBackground(color)
