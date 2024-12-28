@@ -28,6 +28,11 @@ import com.android.systemui.statusbar.policy.KeyguardStateController;
 
 public class ScrimUtils {
 
+    public enum ExpansionState {
+        QS_NOT_EXPANDED,
+        QS_FULLY_EXPANDED
+    }
+
     private static ScrimUtils instance;
     private final Context mContext;
     private final ScrimController mScrimController;
@@ -37,6 +42,8 @@ public class ScrimUtils {
     private final MediaArtUtils mMediaArtUtils;
     private final PeekDisplayViewController mPeekDisplayViewController;
     private final NowBarController mNowBarController;
+    
+    private ExpansionState mExpansionState = ExpansionState.QS_NOT_EXPANDED;
 
     private final KeyguardStateController.Callback mKeyguardStateCallback =
             new KeyguardStateController.Callback() {
@@ -91,25 +98,32 @@ public class ScrimUtils {
         mNowBarController.setAlpha(subjectAlpha);
     }
 
-    public void setQsExpansion(boolean fullyCollapsed) {
-        if (fullyCollapsed) {
+    public void setQsExpansion(float expansion) {
+        ExpansionState state = expansion < 1
+                ? ExpansionState.QS_NOT_EXPANDED
+                : ExpansionState.QS_FULLY_EXPANDED;
+        if (state == mExpansionState) {
+            return;
+        }
+        mExpansionState = state;
+        if (mExpansionState == ExpansionState.QS_NOT_EXPANDED) {
             mWallpaperDepthUtils.updateDepthWallpaper();
-            mMediaArtUtils.updateMediaArtVisibility();  
-            mPeekDisplayViewController.showPeekDisplayView(); 
+            mMediaArtUtils.updateMediaArtVisibility();
+            mPeekDisplayViewController.showPeekDisplayView();
             mNowBarController.show();
-        } else {
+        } else if (mExpansionState == ExpansionState.QS_FULLY_EXPANDED) {
             mMediaArtUtils.hideMediaArt();
             mWallpaperDepthUtils.hideDepthWallpaper();
             mPeekDisplayViewController.hidePeekDisplayView();
             mNowBarController.hide();
         }
     }
-    
+
     public void onScrimDispatched() {
         mMediaArtUtils.updateMediaArtVisibility();
         mWallpaperDepthUtils.updateDepthWallpaper();
     }
-    
+
     private void onDozeChanged(boolean dozing) {
         mMediaArtUtils.onDozingChanged(dozing);
         mWallpaperDepthUtils.onDozingChanged(dozing);

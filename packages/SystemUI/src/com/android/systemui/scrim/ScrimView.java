@@ -95,7 +95,6 @@ public class ScrimView extends View {
         executeOnExecutor(() -> {
             updateColorWithTint(false);
         });
-        mScrimUtils = ScrimUtils.getInstance(context);
     }
 
     /**
@@ -298,6 +297,7 @@ public class ScrimView extends View {
 
                 mDrawable.setAlpha((int) (255 * alpha));
                 if (mScrimName != null && mScrimName.equals("notifications_scrim")) {
+                    mScrimUtils = ScrimUtils.getInstance(getContext());
                     float scrimBehindAlphaKeyguard = mScrimUtils.getScrimBehindAlphaKeyguard();
                     float notifAlpha = alpha;
                     if (notifAlpha < scrimBehindAlphaKeyguard) {
