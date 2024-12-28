@@ -220,11 +220,17 @@ class PeekDisplayView @JvmOverloads constructor(
             } catch (e: Exception) {
                 packageName
             }
-            val headerText = if (subText.isNotBlank()) {
-                "$subText • $appLabel • $timeSinceArrival"
+
+            val maxLength = 17
+            val subHeaderText = if (subText.length > maxLength) subText.take(maxLength) + "..." else subText
+            val appLabelHeaderText = if (appLabel.length > maxLength) appLabel.take(maxLength) + "..." else appLabel
+
+            val headerText = if (subHeaderText.isNotBlank()) {
+                "$subHeaderText • $appLabelHeaderText • $timeSinceArrival"
             } else {
-                "$appLabel • $timeSinceArrival"
+                "$appLabelHeaderText • $timeSinceArrival"
             }
+            
             notificationHeader?.text = headerText
             notificationTitle?.text = title
             notificationSummary?.text = content
@@ -271,7 +277,6 @@ class PeekDisplayView @JvmOverloads constructor(
     }
     
     fun resetNotificationShelf() {
-        notificationAdapter.clearSelection()
         notificationShelf?.scrollToPosition(0)
     }
 
@@ -288,6 +293,7 @@ class PeekDisplayView @JvmOverloads constructor(
             }
             ?.start()
             Settings.System.putIntForUser(context.contentResolver, "peek_display_expanded", 0, UserHandle.USER_CURRENT)
+            notificationAdapter.clearSelection()
     }
 
     override fun onAttachedToWindow() {
@@ -295,11 +301,6 @@ class PeekDisplayView @JvmOverloads constructor(
         mController.setPeekDisplayView(this)
         mController.registerCallbacks()
         updatePeekDisplayState()
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        mController.unregisterCallbacks()
     }
 
     fun updatePeekDisplayState() {
