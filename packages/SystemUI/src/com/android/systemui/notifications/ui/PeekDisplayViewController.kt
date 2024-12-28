@@ -148,4 +148,11 @@ class PeekDisplayViewController private constructor() :
             }
         }
     }
+    
+    fun setAlpha(alpha: Float) {
+        if (!::mPeekDisplayView.isInitialized) {
+            return
+        }
+        mPeekDisplayView.post { mPeekDisplayView.alpha = alpha }
+    }
 }

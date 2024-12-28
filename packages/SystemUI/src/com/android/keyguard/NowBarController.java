@@ -93,4 +93,9 @@ public class NowBarController {
     public void unregisterListeners() {
         contentResolver.unregisterContentObserver(contentObserver);
     }
+    
+    public void setAlpha(float alpha) {
+        if (mView == null) return;
+        mView.post(() -> mView.setAlpha(alpha));
+    }
 }
