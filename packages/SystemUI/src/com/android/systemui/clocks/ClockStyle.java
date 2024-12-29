@@ -21,6 +21,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Handler;
+import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
@@ -225,6 +227,10 @@ public class ClockStyle extends RelativeLayout implements TunerService.Tunable {
         switch (key) {
             case CLOCK_STYLE_KEY:
                 mClockStyle = TunerService.parseInteger(newValue, DEFAULT_STYLE);
+                if (mClockStyle != 0) {
+                    Settings.Secure.putIntForUser(mContext.getContentResolver(), 
+                        Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_FACE, 0, UserHandle.USER_CURRENT);
+                }
                 updateClockView();
                 break;
         }
