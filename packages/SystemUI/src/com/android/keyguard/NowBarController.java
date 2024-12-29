@@ -23,22 +23,23 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.view.View;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 public class NowBarController {
     private static NowBarController instance;
 
     private final Context context;
     private final ContentResolver contentResolver;
-    private View mView;
-    
-    private boolean mEnabled;
+    private final Set<View> mViews = Collections.synchronizedSet(new HashSet<>());
 
     private final ContentObserver contentObserver = new ContentObserver(new Handler()) {
-            @Override
-            public void onChange(boolean selfChange) {
-                updateVisibility();
-            }
-        };
-        
+        @Override
+        public void onChange(boolean selfChange) {
+            updateVisibility();
+        }
+    };
 
     private NowBarController(Context context) {
         this.context = context.getApplicationContext();
@@ -52,35 +53,64 @@ public class NowBarController {
         return instance;
     }
 
-    public void setNowBarHolder(View view) {
-        this.mView = view;
-        updateVisibility();
+    public void addNowBarHolder(View view) {
+        if (view == null) return;
+        boolean wasEmpty = mViews.isEmpty();
+        mViews.add(view);
+        if (wasEmpty) {
+            registerListeners();
+        }
+        updateVisibility(view);
+    }
+
+    public void removeNowBarHolder(View view) {
+        if (view == null) return;
+        mViews.remove(view);
+        if (mViews.isEmpty()) {
+            unregisterListeners();
+        }
     }
 
     public void show() {
-        if (mView == null || !mEnabled) return;
-        mView.setVisibility(View.VISIBLE);
+        for (View view : mViews) {
+            view.post(() -> view.setVisibility(View.VISIBLE));
+        }
     }
 
     public void hide() {
-        if (mView != null) {
-            mView.setVisibility(View.GONE);
+        for (View view : mViews) {
+            view.post(() -> view.setVisibility(View.GONE));
         }
     }
 
     private void updateVisibility() {
-        mEnabled = Settings.System.getIntForUser(
+        boolean enabled = Settings.System.getIntForUser(
             contentResolver,
             "keyguard_now_bar_enabled",
             0,
             UserHandle.USER_CURRENT
         ) != 0;
-        if (mView != null) {
-            mView.setVisibility(mEnabled ? View.VISIBLE : View.GONE);
+        for (View view : mViews) {
+            updateVisibility(view, enabled);
         }
     }
 
-    public void registerListeners() {
+    private void updateVisibility(View view) {
+        boolean enabled = Settings.System.getIntForUser(
+            contentResolver,
+            "keyguard_now_bar_enabled",
+            0,
+            UserHandle.USER_CURRENT
+        ) != 0;
+        updateVisibility(view, enabled);
+    }
+
+    private void updateVisibility(View view, boolean enabled) {
+        if (view == null) return;
+        view.post(() -> view.setVisibility(enabled ? View.VISIBLE : View.GONE));
+    }
+
+    private void registerListeners() {
         contentResolver.registerContentObserver(
             Settings.System.getUriFor("keyguard_now_bar_enabled"),
             false,
@@ -90,12 +120,15 @@ public class NowBarController {
         updateVisibility();
     }
 
-    public void unregisterListeners() {
+    private void unregisterListeners() {
         contentResolver.unregisterContentObserver(contentObserver);
     }
-    
+
     public void setAlpha(float alpha) {
-        if (mView == null) return;
-        mView.post(() -> mView.setAlpha(alpha));
+        for (View view : mViews) {
+            if (view != null) {
+                view.post(() -> view.setAlpha(alpha));
+            }
+        }
     }
 }

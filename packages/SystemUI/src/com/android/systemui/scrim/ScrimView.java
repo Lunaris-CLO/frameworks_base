@@ -68,7 +68,6 @@ public class ScrimView extends View {
     private Looper mExecutorLooper;
     @Nullable
     private Rect mDrawableBounds;
-    private ScrimUtils mScrimUtils;
 
     public ScrimView(Context context) {
         this(context, null);
@@ -297,8 +296,8 @@ public class ScrimView extends View {
 
                 mDrawable.setAlpha((int) (255 * alpha));
                 if (mScrimName != null && mScrimName.equals("notifications_scrim")) {
-                    mScrimUtils = ScrimUtils.getInstance(getContext());
-                    float scrimBehindAlphaKeyguard = mScrimUtils.getScrimBehindAlphaKeyguard();
+                    ScrimUtils scrimUtils = ScrimUtils.getInstance(getContext());
+                    float scrimBehindAlphaKeyguard = scrimUtils.getScrimBehindAlphaKeyguard();
                     float notifAlpha = alpha;
                     if (notifAlpha < scrimBehindAlphaKeyguard) {
                         notifAlpha = 0;
@@ -306,7 +305,7 @@ public class ScrimView extends View {
                     float subjectAlpha = (notifAlpha > scrimBehindAlphaKeyguard)
                         ? (1f - notifAlpha) / (1f - scrimBehindAlphaKeyguard)
                         : 1f;
-                    mScrimUtils.setViewAlpha(subjectAlpha);
+                    scrimUtils.setViewAlpha(subjectAlpha);
                 }
             }
         });
