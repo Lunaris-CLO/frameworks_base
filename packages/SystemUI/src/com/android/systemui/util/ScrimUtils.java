@@ -18,6 +18,7 @@ package com.android.systemui.util;
 import static com.android.systemui.statusbar.StatusBarState.KEYGUARD;
 
 import android.content.Context;
+import android.os.Handler;
 
 import com.android.keyguard.NowBarController;
 import com.android.systemui.Dependency;
@@ -35,6 +36,7 @@ public class ScrimUtils {
 
     private static ScrimUtils instance;
     private final Context mContext;
+    private final Handler mHandler;
     private final ScrimController mScrimController;
     private final StatusBarStateController mStatusBarStateController;
     private final KeyguardStateController mKeyguardStateController;
@@ -71,6 +73,7 @@ public class ScrimUtils {
 
     private ScrimUtils(Context context) {
         mContext = context.getApplicationContext();
+        mHandler = new Handler();
         mScrimController = Dependency.get(ScrimController.class);
         mStatusBarStateController = Dependency.get(StatusBarStateController.class);
         mWallpaperDepthUtils = WallpaperDepthUtils.getInstance(mContext);
@@ -117,6 +120,18 @@ public class ScrimUtils {
             mPeekDisplayViewController.hidePeekDisplayView();
             mNowBarController.hide();
         }
+    }
+    
+    public void onScreenStateChange() {
+        updateNotifContainerElements();
+        mHandler.postDelayed(() -> {
+            updateNotifContainerElements();
+        }, 250);
+    }
+    
+    private void updateNotifContainerElements() {
+        mMediaArtUtils.updateMediaArtVisibility();
+        mWallpaperDepthUtils.updateDepthWallpaperVisibility();
     }
 
     public void onScrimDispatched() {
