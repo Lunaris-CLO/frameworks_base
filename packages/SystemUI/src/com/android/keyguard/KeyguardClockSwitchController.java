@@ -712,7 +712,12 @@ public class KeyguardClockSwitchController extends ViewController<KeyguardClockS
             UserHandle.USER_CURRENT) != 0;
 
         if (mEnableCustomClock || mShowLockscreenWidgets || mPeekDisplayEnabled) {
-            mCanShowDoubleLineClock = false;
+            if (mCanShowDoubleLineClock) {
+                mSecureSettings.putIntForUser(
+                        Settings.Secure.LOCKSCREEN_USE_DOUBLE_LINE_CLOCK,
+                        0, UserHandle.USER_CURRENT);
+                mCanShowDoubleLineClock = false;
+            }
         }
 
         if (!mCanShowDoubleLineClock) {
