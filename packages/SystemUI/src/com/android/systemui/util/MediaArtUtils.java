@@ -131,7 +131,11 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
             return;
         }
         mDozing = dozing;
-        updateMedia();
+        if (mDozing) {
+            hideMediaArt();
+        } else {
+            updateMediaArtVisibility();
+        }
     }
     
     public void updateMedia() {
@@ -151,7 +155,7 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
                 && mContext.getResources().getConfiguration().orientation 
                     != Configuration.ORIENTATION_LANDSCAPE 
                 && mScrimController.getState().toString().equals("KEYGUARD")
-                && mMediaSessionManagerHelper.isMediaPlaying()) && !mDozing;
+                && mMediaSessionManagerHelper.isMediaPlaying());
     }
 
     public boolean albumArtVisible() {
