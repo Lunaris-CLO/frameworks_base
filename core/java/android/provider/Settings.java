@@ -6997,6 +6997,11 @@ public final class Settings {
         public static final String STATUS_BAR_CLOCK_AUTO_HIDE_SDURATION = "status_bar_clock_auto_hide_sduration";
 
         /**
+         * @hide
+         */
+        public static final String RECENTS_LOCKED_TASKS = "recents_locked_tasks";
+
+        /**
          * Back gesture activation height 
          * n/o sixths reduced in height (0 = nothing, default)
          * value should not exceed 5

@@ -742,7 +742,7 @@ class RecentTasks {
         Set<Integer> profileIds = getProfileIds(userId);
         String lockedTasks = Settings.System.getStringForUser(
                     mService.mContext.getContentResolver(),
-                    "recents_locked_tasks",
+                    Settings.System.RECENTS_LOCKED_TASKS,
                     userId);
         for (int i = mTasks.size() - 1; i >= 0; --i) {
             final Task task = mTasks.get(i);
