@@ -126,5 +126,6 @@ public class GlobalSettings {
         Settings.Global.USER_SWITCHER_ENABLED,
         Settings.Global.WIFI_OFF_TIMEOUT,
         Settings.Global.BLUETOOTH_OFF_TIMEOUT,
+        Settings.Global.USER_MIN_AUTO_BRIGHTNESS,
     };
 }
