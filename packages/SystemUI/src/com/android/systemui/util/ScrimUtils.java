@@ -127,6 +127,7 @@ public class ScrimUtils {
         mHandler.postDelayed(() -> {
             updateNotifContainerElements();
         }, 250);
+        mPeekDisplayViewController.resetShelves();
     }
     
     private void updateNotifContainerElements() {
