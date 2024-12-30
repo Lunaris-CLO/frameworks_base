@@ -33,6 +33,8 @@ public class NowBarController {
     private final Context context;
     private final ContentResolver contentResolver;
     private final Set<View> mViews = Collections.synchronizedSet(new HashSet<>());
+    
+    private boolean mEnabled = false;
 
     private final ContentObserver contentObserver = new ContentObserver(new Handler()) {
         @Override
@@ -44,6 +46,12 @@ public class NowBarController {
     private NowBarController(Context context) {
         this.context = context.getApplicationContext();
         this.contentResolver = context.getContentResolver();
+        mEnabled = Settings.System.getIntForUser(
+            contentResolver,
+            "keyguard_now_bar_enabled",
+            0,
+            UserHandle.USER_CURRENT
+        ) != 0;
     }
 
     public static synchronized NowBarController getInstance(Context context) {
@@ -72,6 +80,7 @@ public class NowBarController {
     }
 
     public void show() {
+        if (!mEnabled) return;
         for (View view : mViews) {
             view.post(() -> view.setVisibility(View.VISIBLE));
         }
@@ -84,30 +93,20 @@ public class NowBarController {
     }
 
     private void updateVisibility() {
-        boolean enabled = Settings.System.getIntForUser(
+        mEnabled = Settings.System.getIntForUser(
             contentResolver,
             "keyguard_now_bar_enabled",
             0,
             UserHandle.USER_CURRENT
         ) != 0;
         for (View view : mViews) {
-            updateVisibility(view, enabled);
+            updateVisibility(view);
         }
     }
 
     private void updateVisibility(View view) {
-        boolean enabled = Settings.System.getIntForUser(
-            contentResolver,
-            "keyguard_now_bar_enabled",
-            0,
-            UserHandle.USER_CURRENT
-        ) != 0;
-        updateVisibility(view, enabled);
-    }
-
-    private void updateVisibility(View view, boolean enabled) {
         if (view == null) return;
-        view.post(() -> view.setVisibility(enabled ? View.VISIBLE : View.GONE));
+        view.post(() -> view.setVisibility(mEnabled ? View.VISIBLE : View.GONE));
     }
 
     private void registerListeners() {
