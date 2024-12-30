@@ -21046,6 +21046,13 @@ public final class Settings {
         public static final String BLUETOOTH_OFF_TIMEOUT = "bluetooth_off_timeout";
 
         /**
+         * Minimal value in decimal percentage auto brightness should go to
+         * @hide
+         */
+        @Readable
+        public static final String USER_MIN_AUTO_BRIGHTNESS = "user_min_auto_brightness";
+
+        /**
          * Settings migrated from Wear OS settings provider.
          * @hide
          */
