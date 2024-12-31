@@ -103,7 +103,7 @@
     <dimen name="nowbar_media_buttons_size">28dp</dimen>
     <dimen name="nowbar_height">72dp</dimen>
     <dimen name="nowbar_width">260dp</dimen>
-    <dimen name="nowbar_margin_bottom">18dp</dimen>
+    <dimen name="nowbar_margin_bottom">130dp</dimen>
 
     <!-- Pixel navbar -->
     <dimen name="opa_diamond_translation">16dp</dimen>
