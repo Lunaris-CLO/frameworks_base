@@ -115,11 +115,11 @@ class PeekDisplayViewController private constructor() :
     }
 
     override fun onUiModeChanged() {
-        peekDisplayViews.forEach { it.updateViewColors() }
+        updatePeekDisplayState()
     }
 
     override fun onThemeChanged() {
-        peekDisplayViews.forEach { it.updateViewColors() }
+        updatePeekDisplayState()
     }
 
     override fun onNotificationPosted(
