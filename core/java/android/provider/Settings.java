@@ -6570,11 +6570,6 @@ public final class Settings {
         public static final String EDGE_SCROLLING_HAPTICS_INTENSITY = "edge_scrolling_haptics_intensity";
 
         /**
-         * @hide
-         */
-        public static final String VOLUME_SLIDER_HAPTICS_INTENSITY = "volume_slider_haptics_intensity";
-
-        /**
          * Whether to show heads up only for dialer and sms apps
          * @hide
          */
