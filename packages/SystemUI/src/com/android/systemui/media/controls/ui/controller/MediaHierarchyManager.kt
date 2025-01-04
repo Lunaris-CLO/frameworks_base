@@ -124,15 +124,6 @@ constructor(
     private val mediaFlags: MediaFlags,
 ) {
 
-    /** Track the media player setting status on lock screen. */
-    private var allowMediaPlayerOnLockScreen: Boolean = true
-    private val lockScreenMediaPlayerUri =
-        secureSettings.getUriFor(Settings.Secure.MEDIA_CONTROLS_LOCK_SCREEN)
-    private val nowBarUri =
-        systemSettings.getUriFor("keyguard_now_bar_enabled")
-    private val peekDisplayUri =
-        systemSettings.getUriFor("peek_display_expanded")
-
     /**
      * Whether we "skip" QQS during panel expansion.
      *
@@ -364,13 +355,6 @@ constructor(
             return 0
         }
         return targetBounds.top - startHost.currentBounds.top
-    }
-
-    /**
-     * Returns whether the user decided to show the media player on lockscreen
-     */
-    fun getShouldShowOnLockScreen(): Boolean {
-        return allowMediaPlayerOnLockScreen
     }
 
     /**
@@ -612,40 +596,6 @@ constructor(
             }
         }
 
-        val settingsObserver: ContentObserver =
-            object : ContentObserver(handler) {
-                override fun onChange(selfChange: Boolean, uri: Uri?) {
-                    if (uri == lockScreenMediaPlayerUri || uri == nowBarUri || uri == peekDisplayUri) {
-                        val isNowBarEnabled = systemSettings.getBoolForUser(
-                                "keyguard_now_bar_enabled",
-                                false,
-                                UserHandle.USER_CURRENT
-                            )
-                        val isPeekDisplayExpanded = systemSettings.getBoolForUser(
-                                "peek_display_expanded",
-                                false,
-                                UserHandle.USER_CURRENT
-                            )
-                        val lsControlsEnabled = secureSettings.getBoolForUser(
-                                Settings.Secure.MEDIA_CONTROLS_LOCK_SCREEN,
-                                true,
-                                UserHandle.USER_CURRENT
-                            )
-                        allowMediaPlayerOnLockScreen = lsControlsEnabled && !isNowBarEnabled && !isPeekDisplayExpanded
-                    }
-                }
-            }
-        secureSettings.registerContentObserverForUserSync(
-            Settings.Secure.MEDIA_CONTROLS_LOCK_SCREEN,
-            settingsObserver,
-            UserHandle.USER_ALL
-        )
-        systemSettings.registerContentObserverForUserSync(
-            "keyguard_now_bar_enabled",
-            settingsObserver,
-            UserHandle.USER_ALL
-        )
-
         // Listen to the communal UI state. Make sure that communal UI is showing and hub itself is
         // available, ie. not disabled and able to be shown.
         // When dreaming, qs expansion is immediately set to 1f, so we listen to shade expansion to
@@ -677,12 +627,6 @@ constructor(
                 R.dimen.lockscreen_shade_media_transition_distance
             )
         inSplitShade = splitShadeStateController.shouldUseSplitNotificationShade(context.resources)
-        allowMediaPlayerOnLockScreen =
-            secureSettings.getBoolForUser(
-                Settings.Secure.MEDIA_CONTROLS_LOCK_SCREEN,
-                true,
-                UserHandle.USER_CURRENT
-            )
     }
 
     /**
@@ -1255,7 +1199,7 @@ constructor(
                 // Communal does not have its own StatusBarState so it should always have higher
                 // priority for the UMO over the lockscreen.
                 isCommunalShowing -> LOCATION_COMMUNAL_HUB
-                onLockscreen && allowMediaPlayerOnLockScreen -> LOCATION_LOCKSCREEN
+                onLockscreen && isMediaAllowedOnLockScreen() -> LOCATION_LOCKSCREEN
                 else -> LOCATION_QQS
             }
         // When we're on lock screen and the player is not active, we should keep it in QS.
@@ -1331,12 +1275,31 @@ constructor(
         mediaCarouselController.mediaCarouselScrollHandler.visibleToUser =
             shadeVisible && mediaVisible
     }
+    
+    private fun isMediaAllowedOnLockScreen(): Boolean {
+        val isNowBarEnabled = systemSettings.getBoolForUser(
+                "keyguard_now_bar_enabled",
+                false,
+                UserHandle.USER_CURRENT
+            )
+        val isPeekDisplayExpanded = systemSettings.getBoolForUser(
+                "peek_display_expanded",
+                false,
+                UserHandle.USER_CURRENT
+            )
+        val lsControlsEnabled = secureSettings.getBoolForUser(
+                Settings.Secure.MEDIA_CONTROLS_LOCK_SCREEN,
+                true,
+                UserHandle.USER_CURRENT
+            )
+        return lsControlsEnabled && !isPeekDisplayExpanded && !isNowBarEnabled
+    }
 
     private fun isLockScreenVisibleToUser(): Boolean {
         return !statusBarStateController.isDozing &&
             !keyguardViewController.isBouncerShowing &&
             statusBarStateController.state == StatusBarState.KEYGUARD &&
-            allowMediaPlayerOnLockScreen &&
+            isMediaAllowedOnLockScreen() &&
             statusBarStateController.isExpanded &&
             !qsExpanded
     }

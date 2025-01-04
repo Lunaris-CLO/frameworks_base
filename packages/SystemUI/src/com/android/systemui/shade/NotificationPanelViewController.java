@@ -1836,7 +1836,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
 
     @ClockSize
     private int computeDesiredClockSizeForSingleShade() {
-        if (hasVisibleNotifications(true)) {
+        if (hasVisibleNotifications()) {
             return SMALL;
         }
         return LARGE;
@@ -1846,8 +1846,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
     private int computeDesiredClockSizeForSplitShade() {
         // Media is not visible to the user on AOD.
         boolean isMediaVisibleToUser =
-                mMediaDataManager.hasActiveMediaOrRecommendation() && !isOnAod()
-                && mMediaHierarchyManager.getShouldShowOnLockScreen();
+                mMediaDataManager.hasActiveMediaOrRecommendation() && !isOnAod();
         if (isMediaVisibleToUser) {
             // When media is visible, it overlaps with the large clock. Use small clock instead.
             return SMALL;
@@ -1942,22 +1941,13 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
     }
 
     private boolean hasVisibleNotifications() {
-        return hasVisibleNotifications(false);
-    }
-
-    private boolean hasVisibleNotifications(boolean onKeyguard) {
-        final boolean mediaOnKeyguard = !isOnAod()
-                && mMediaHierarchyManager.getShouldShowOnLockScreen();
-        final boolean isMediaVisibleToUser =
-                mMediaDataManager.hasActiveMediaOrRecommendation()
-                && (mediaOnKeyguard || !onKeyguard);
         if (FooterViewRefactor.isEnabled()) {
             return mActiveNotificationsInteractor.getAreAnyNotificationsPresentValue()
-                    || isMediaVisibleToUser;
+                    || mMediaDataManager.hasActiveMediaOrRecommendation();
         } else {
             return mNotificationStackScrollLayoutController
                     .getVisibleNotificationCount() != 0
-                    || isMediaVisibleToUser;
+                    || mMediaDataManager.hasActiveMediaOrRecommendation();
         }
     }
 
