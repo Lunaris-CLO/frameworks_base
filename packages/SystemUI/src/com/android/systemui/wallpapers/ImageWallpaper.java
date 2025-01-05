@@ -29,24 +29,14 @@ import android.app.WallpaperManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
 import android.graphics.RecordingCanvas;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Paint;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.DisplayManager.DisplayListener;
 import android.os.HandlerThread;
 import android.os.Looper;
-import android.os.SystemProperties;
 import android.os.Trace;
-import android.renderscript.Allocation;
-import android.renderscript.Element;
-import android.renderscript.RenderScript;
-import android.renderscript.ScriptIntrinsicBlur;
 import android.service.wallpaper.WallpaperService;
 import android.util.Log;
 import android.view.Surface;
@@ -63,7 +53,6 @@ import com.android.systemui.util.concurrency.DelayableExecutor;
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
 import java.util.List;
-import java.util.Random;
 
 import javax.inject.Inject;
 
@@ -330,17 +319,6 @@ public class ImageWallpaper extends WallpaperService {
             if (canvas != null) {
                 Rect dest = mSurfaceHolder.getSurfaceFrame();
                 try {
-                    int blurType = SystemProperties.getInt("persist.sys.wallpaper.blur_enabled", 0);
-                    // allow for both home and ls wallpaper, lockscreen only, home only
-                    if (blurType == 1 || (blurType == 2 && isLockScreenWallpaper()) || (blurType == 3 && !isLockScreenWallpaper())) {
-                        bitmap = getBlurredBitmap(bitmap);
-                    }
-                    int dimType = SystemProperties.getInt("persist.sys.wallpaper.dim_enabled", 0);
-                    // allow for both home and ls wallpaper, lockscreen only, home only
-                    if (dimType == 1 || (dimType == 2 && isLockScreenWallpaper()) || (dimType == 3 && !isLockScreenWallpaper())) {
-                        int dimLevel = SystemProperties.getInt("persist.sys.wallpaper.dim_level", 10);
-                        bitmap = getDimmedBitmap(bitmap, dimLevel);
-                    }
                     canvas.drawBitmap(bitmap, null, dest, null);
                     mDrawn = true;
                 } finally {
@@ -348,107 +326,6 @@ public class ImageWallpaper extends WallpaperService {
                 }
             }
             Trace.endSection();
-        }
-
-	    private boolean isLockScreenWallpaper() {
-		    return (this.getWallpaperFlags() & FLAG_LOCK)
-				    == FLAG_LOCK;
-	    }
-
-        private Bitmap getDimmedBitmap(Bitmap bitmap, int dimLevel) {
-            float dimFactor = 1 - (Math.max(0, Math.min(dimLevel, 100)) / 100f);
-            Bitmap dimmedBitmap = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), bitmap.getConfig());
-            Canvas canvas = new Canvas(dimmedBitmap);
-            Paint paint = new Paint();
-            ColorMatrix colorMatrix = new ColorMatrix();
-            colorMatrix.setScale(dimFactor, dimFactor, dimFactor, 1.0f);
-            ColorMatrixColorFilter colorFilter = new ColorMatrixColorFilter(colorMatrix);
-            paint.setColorFilter(colorFilter);
-            canvas.drawBitmap(bitmap, 0, 0, paint);
-            return dimmedBitmap;
-        }
-
-        private Bitmap getBlurredBitmap(Bitmap bitmap) {
-            if (bitmap == null) {
-                // Handle null bitmap case, possibly return a default bitmap or skip processing
-                return null;
-            }
-
-            // Ensure the bitmap is mutable
-            Bitmap outputBitmap = bitmap.isMutable() ? bitmap : bitmap.copy(Bitmap.Config.ARGB_8888, true);
-
-            float scaleFactor = 0.25f;
-            int scaledWidth = Math.round(bitmap.getWidth() * scaleFactor);
-            int scaledHeight = Math.round(bitmap.getHeight() * scaleFactor);
-            Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true);
-            Bitmap tempBitmap = Bitmap.createBitmap(scaledBitmap.getWidth(), scaledBitmap.getHeight(), scaledBitmap.getConfig());
-
-            RenderScript rs = RenderScript.create(getDisplayContext());
-            ScriptIntrinsicBlur blurScript = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs));
-
-            int blurType = SystemProperties.getInt("persist.sys.wallpaper.blur_type", 0);
-            int userBlurRadius;
-            boolean addNoise = false;
-
-            // Determine blur type and settings
-            switch (blurType) {
-                case 1: // Frosted glass
-                    userBlurRadius = 200;
-                    break;
-                case 2: // Blur with noise (new option)
-                    userBlurRadius = 25;
-                    addNoise = true;
-                    break;
-                default: // Glass
-                    userBlurRadius = 25;
-                    break;
-            }
-
-            float blurRadius = Math.min(userBlurRadius, 25);
-            int passes = Math.max(1, userBlurRadius / 25);
-
-            Allocation input = Allocation.createFromBitmap(rs, scaledBitmap);
-            Allocation output = Allocation.createFromBitmap(rs, tempBitmap);
-            blurScript.setRadius(blurRadius);
-
-            // Apply blur
-            for (int i = 0; i < passes; i++) {
-                blurScript.setInput(input);
-                blurScript.forEach(output);
-                output.copyTo(tempBitmap);
-                input.copyFrom(tempBitmap);
-            }
-
-            input.destroy();
-            output.destroy();
-            blurScript.destroy();
-            rs.destroy();
-
-            // Apply noise if needed
-            if (addNoise) {
-                applyNoise(tempBitmap);
-            }
-
-            // Scale back to original size and return
-            return Bitmap.createScaledBitmap(tempBitmap, bitmap.getWidth(), bitmap.getHeight(), true);
-        }
-
-        // Add film grain effect
-        private void applyNoise(Bitmap bitmap) {
-            Canvas canvas = new Canvas(bitmap);
-            Paint paint = new Paint();
-            Random random = new Random();
-            int width = bitmap.getWidth();
-            int height = bitmap.getHeight();
-
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
-                    int alpha = random.nextInt(20) + 13; // Grain opacity for subtle effect
-                    int grainColor = Color.argb(alpha, 255, 255, 255); // White grain color
-                    paint.setColor(grainColor);
-                    canvas.drawPoint(x, y, paint);
-                }
-            }
         }
 
         @VisibleForTesting
