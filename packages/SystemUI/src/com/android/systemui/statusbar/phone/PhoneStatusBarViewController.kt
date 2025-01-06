@@ -23,6 +23,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.widget.ImageView
+import android.widget.ProgressBar
 import com.android.systemui.Gefingerpoken
 import com.android.systemui.flags.FeatureFlags
 import com.android.systemui.flags.Flags
@@ -34,6 +36,7 @@ import com.android.systemui.shade.ShadeLogger
 import com.android.systemui.shade.ShadeViewController
 import com.android.systemui.shade.domain.interactor.PanelExpansionInteractor
 import com.android.systemui.shared.animation.UnfoldMoveFromCenterAnimator
+import com.android.systemui.statusbar.OnGoingActionProgressGroup
 import com.android.systemui.statusbar.policy.ConfigurationController
 import com.android.systemui.statusbar.window.StatusBarWindowStateController
 import com.android.systemui.unfold.SysUIUnfoldComponent
@@ -188,6 +191,18 @@ private constructor(
         }
 
         centralSurfaces.onBrightnessChanged(upOrCancel)
+    }
+
+    fun getOngoingActionProgressGroup(): OnGoingActionProgressGroup? {
+        val chip = mView.findViewById<View?>(R.id.status_bar_ongoing_action_chip)
+        val appIcon = mView.findViewById<ImageView?>(R.id.ongoing_action_app_icon)
+        val progressBar = mView.findViewById<ProgressBar?>(R.id.app_action_progress)
+
+        return if (chip != null && appIcon != null && progressBar != null) {
+            OnGoingActionProgressGroup(chip, appIcon, progressBar)
+        } else {
+            null // Return null if any view is missing
+        }
     }
 
     inner class PhoneStatusBarViewTouchHandler : Gefingerpoken {
