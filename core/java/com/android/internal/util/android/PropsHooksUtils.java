@@ -257,7 +257,6 @@ public class PropsHooksUtils {
 
     public static void onEngineGetCertificateChain() {
         if (!SystemProperties.getBoolean(SPOOF_PIXEL_GMS, true)) return;
-        if (SystemProperties.getBoolean(KeyEntryHooks.ENTRY_HOOKS_ENABLED_PROP, true)) return;
         // Check stack for SafetyNet or Play Integrity
         if (isCallerSafetyNet()) {
             Log.i(TAG, "Blocked key attestation");
