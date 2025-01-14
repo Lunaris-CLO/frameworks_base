@@ -249,6 +249,11 @@ interface IStatusBarService
      * Kill App
      */
     void killForegroundApp();
+
+    /**
+     * Toggle recent apps.
+     */
+    void toggleRecentApps();
     
     void screenPinningStateChanged(boolean enabled);
 }
