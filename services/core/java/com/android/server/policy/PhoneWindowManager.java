@@ -269,6 +269,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import org.rising.server.PocketModeService;
+
 /**
  * WindowManagerPolicy implementation for the Android phone UI.  This
  * introduces a new method suffix, Lp, for an internal lock of the
@@ -747,8 +749,6 @@ public class PhoneWindowManager implements WindowManagerPolicy {
     private int mKeyguardDrawnTimeout = 1000;
 
     private final List<DeviceKeyHandler> mDeviceKeyHandlers = new ArrayList<>();
-
-    private PocketModeService mPocketModeService;
 
     private static final int MSG_DISPATCH_MEDIA_KEY_WITH_WAKE_LOCK = 3;
     private static final int MSG_DISPATCH_MEDIA_KEY_REPEAT_WITH_WAKE_LOCK = 4;
@@ -1531,11 +1531,13 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                 break;
             case LONG_PRESS_POWER_HIDE_POCKET_LOCK:
                 mPowerKeyHandled = true;
-                if (mPocketModeService != null) {
-                    mPocketModeService.disablePocketLock();
-                }
+                getPocketModeInstance().disablePocketLock();
                 break;
         }
+    }
+    
+    private PocketModeService getPocketModeInstance() {
+        return PocketModeService.getInstance(mContext);
     }
 
     private void powerVeryLongPress() {
@@ -1602,7 +1604,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
             return LONG_PRESS_POWER_SHUT_OFF_NO_CONFIRM;
         }
 
-        if (mPocketModeService.isOverlayShowing()) {
+        if (getPocketModeInstance().isOverlayShowing()) {
             return LONG_PRESS_POWER_HIDE_POCKET_LOCK;
         }
 
@@ -1888,7 +1890,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
     private void handleScreenShot(@WindowManager.ScreenshotSource int source,
             @WindowManager.ScreenshotType int type) {
-        if (!mPocketModeService.isOverlayShowing()) {
+        if (!getPocketModeInstance().isOverlayShowing()) {
             mDefaultDisplayPolicy.takeScreenshot(type, source);
         }
     }
@@ -4891,7 +4893,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
         final boolean interactive = (policyFlags & FLAG_INTERACTIVE) != 0;
 
-        if (mPocketModeService.isOverlayShowing()) {
+        if (getPocketModeInstance().isOverlayShowing()) {
             if (keyCode != KeyEvent.KEYCODE_POWER &&
                 keyCode != KeyEvent.KEYCODE_VOLUME_UP &&
                 keyCode != KeyEvent.KEYCODE_VOLUME_DOWN &&
@@ -5846,9 +5848,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
         if (mKeyguardDelegate != null) {
             mKeyguardDelegate.onStartedGoingToSleep(pmSleepReason);
         }
-        if (mPocketModeService != null) {
-            mPocketModeService.onInteractiveChanged(false);
-        }
+        getPocketModeInstance().onInteractiveChanged(false);
     }
 
     // Called on the PowerManager's Notifier thread.
@@ -5921,9 +5921,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
             mKeyguardDelegate.onStartedWakingUp(pmWakeReason, mCameraGestureTriggered);
         }
         
-        if (mPocketModeService != null) {
-            mPocketModeService.onInteractiveChanged(true);
-        }
+        getPocketModeInstance().setSystemReady();
+        
+        getPocketModeInstance().onInteractiveChanged(true);
 
         mCameraGestureTriggered = false;
     }
@@ -6386,8 +6386,6 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
         mAutofillManagerInternal = LocalServices.getService(AutofillManagerInternal.class);
         mGestureLauncherService = LocalServices.getService(GestureLauncherService.class);
-        mPocketModeService = PocketModeService.getInstance(mContext);
-        mPocketModeService.onStart();
     }
 
     /** {@inheritDoc} */
