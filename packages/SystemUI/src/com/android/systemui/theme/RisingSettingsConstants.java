@@ -58,7 +58,8 @@ public class RisingSettingsConstants {
         SETTINGS_DASHBOARD_ICON_COLOR,
         SHOW_CONTEXTUAL_DASHBOARD_MESSAGES,
         "lockscreen_widgets_style",
-	"keyguard_now_bar_enabled",
+	    "keyguard_now_bar_enabled",
+        "lockscreen_widgets_transparency",
         "qs_colored_icons"
     };
     
