@@ -77,6 +77,7 @@ import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.text.style.ImageSpan;
 import android.util.Pair;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
@@ -429,6 +430,10 @@ public class KeyguardIndicationController {
     }
 
     public void setIndicationArea(ViewGroup indicationArea) {
+        if (indicationArea == null) {
+            Log.e(TAG, "indicationArea is null");
+            return;
+        }
         mIndicationArea = indicationArea;
         mTopIndicationView = indicationArea.findViewById(R.id.keyguard_indication_text);
         mLockScreenIndicationView = indicationArea.findViewById(
@@ -1107,7 +1112,11 @@ public class KeyguardIndicationController {
             int batteryBarColor = Settings.System.getIntForUser(mContext.getContentResolver(),
                      Settings.System.CUSTOM_KEYGUARD_BATTERY_BAR_CUSTOM_COLOR, 0xFF39FF42, UserHandle.USER_CURRENT);
             // A few places might need to hide the indication, so always start by making it visible
-            mIndicationArea.setVisibility(VISIBLE);
+            if (mIndicationArea != null) {
+                mIndicationArea.setVisibility(VISIBLE);
+            } else {
+                Log.e(TAG, "mIndicationArea is null in updateDeviceEntryIndication");
+            }
 
             // Walk down a precedence-ordered list of what indication
             // should be shown based on user or device state
@@ -1117,12 +1126,20 @@ public class KeyguardIndicationController {
 
             // Device is dreaming and the dream is hosted in lockscreen
             if (mIsActiveDreamLockscreenHosted) {
-                mIndicationArea.setVisibility(GONE);
+                if (mIndicationArea != null) {
+                        mIndicationArea.setVisibility(GONE);
+                    } else {
+                        Log.e(TAG, "mIndicationArea is null at line 1125 in updateDeviceEntryIndication");
+                    }
                 return;
             }
 
             // A few places might need to hide the indication, so always start by making it visible
-            mIndicationArea.setVisibility(VISIBLE);
+            if (mIndicationArea != null) {
+                mIndicationArea.setVisibility(VISIBLE);
+            } else {
+                Log.e(TAG, "mIndicationArea is null in updateDeviceEntryIndication");
+            }
 
             // Walk down a precedence-ordered list of what indication
             // should be shown based on device state
@@ -1142,7 +1159,11 @@ public class KeyguardIndicationController {
                     setWakelock = true;
                 } else if (!mBatteryPresent) {
                     // If there is no battery detected, hide the indication and bail
-                    mIndicationArea.setVisibility(GONE);
+                    if (mIndicationArea != null) {
+                        mIndicationArea.setVisibility(GONE);
+                    } else {
+                        Log.e(TAG, "mIndicationArea is null at line 1125 in updateDeviceEntryIndication");
+                    }
                     setWakelock = false;
                     return;
                 } else if (!TextUtils.isEmpty(mAlignmentIndication)) {
