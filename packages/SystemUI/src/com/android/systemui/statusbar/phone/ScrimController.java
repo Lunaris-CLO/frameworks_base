@@ -880,9 +880,9 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
         if (mClipsQsScrim) {
             // notification scrim's rounded corners are anti-aliased, but clipping of the QS/behind
             // scrim can't be and it's causing jagged corners. That's why notification scrim needs
-            // to overlap QS scrim by one pixel horizontally (left - 1 and right + 1)
+            // to overlap QS scrim by two pixel horizontally (left - 2 and right + 2)
             // see: b/186644628
-            mNotificationsScrim.setDrawableBounds(left - 1, top, right + 1, bottom);
+            mNotificationsScrim.setDrawableBounds(left - 2, top, right + 2, bottom);
             mScrimBehind.setBottomEdgePosition((int) top);
         } else {
             mNotificationsScrim.setDrawableBounds(left, top, right, bottom);
