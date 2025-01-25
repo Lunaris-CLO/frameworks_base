@@ -17,6 +17,10 @@
 package com.android.systemui.keyguard.ui.binder
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.Animatable2
 import android.util.Size
@@ -399,31 +403,45 @@ object KeyguardBottomAreaViewBinder {
             }
         }
 
-        view.isActivated = viewModel.isActivated
-        view.drawable.setTint(
-            Utils.getColorAttrDefaultColor(
-                view.context,
-                if (viewModel.isActivated) {
-                    com.android.internal.R.attr.materialColorOnPrimaryFixed
-                } else {
-                    com.android.internal.R.attr.materialColorOnSurface
-                },
-            )
-        )
+        // Determine the appropriate color based on the current theme
+        val isDarkMode = (view.context.resources.configuration.uiMode and 
+                        Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-        view.backgroundTintList =
-            if (!viewModel.isSelected) {
-                Utils.getColorAttr(
-                    view.context,
-                    if (viewModel.isActivated) {
-                        com.android.internal.R.attr.materialColorPrimaryFixed
-                    } else {
-                        com.android.internal.R.attr.materialColorSurfaceContainerHigh
-                    }
-                )
+        // Set the activated state
+        view.isActivated = viewModel.isActivated
+
+        // Determine the tint color
+        val tintColor = if (viewModel.isActivated) {
+            Color.BLACK // Always black when activated
+        } else {
+            if (isDarkMode) {
+                Color.WHITE // White when deactivated in dark mode
             } else {
-                null
+                Color.BLACK // Black when deactivated in light mode
             }
+        }
+
+        // Apply the tint color to the drawable
+        view.drawable.setTint(tintColor)
+
+        val backgroundColor = if (isDarkMode) {
+            Color.parseColor("#99141414") // Dark mode color
+        } else {
+            Color.parseColor("#BFc5c5c5") // Light mode color
+        }
+
+        view.backgroundTintList = if (!viewModel.isSelected) {
+            ColorStateList.valueOf(
+                if (viewModel.isActivated) {
+                    Color.WHITE
+                } else {
+                    backgroundColor
+                }
+            )
+        } else {
+            null
+        }
+
         view
             .animate()
             .scaleX(if (viewModel.isSelected) SCALE_SELECTED_BUTTON else 1f)
