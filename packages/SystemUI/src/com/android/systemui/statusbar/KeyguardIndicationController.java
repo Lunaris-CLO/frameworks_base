@@ -1308,18 +1308,28 @@ public class KeyguardIndicationController {
     
     private void updateChargingIndication() {
         if (mChargingIndicationView == null) return;
+        
         if (mChargingIndication && mPowerPluggedIn) {
             mChargingIndicationView.setVisibility(View.VISIBLE);
             mChargingIndicationView.playAnimation();
+
             ViewGroup.MarginLayoutParams params =
                     (ViewGroup.MarginLayoutParams) mChargingIndicationView.getLayoutParams();
-            int marginBottom = mContext.getResources().getDimensionPixelSize(
+
+            int normalMarginBottom = mContext.getResources().getDimensionPixelSize(
                     R.dimen.keyguard_charging_indication_margin_bottom);
+            int dozeMarginBottom = mContext.getResources().getDimensionPixelSize(
+                    R.dimen.keyguard_charging_indication_margin_bottom_doze);
+
             if (mDozing) {
-                params.setMargins(0, 0, 0, 0);
+                params.setMargins(0, 0, 0, dozeMarginBottom);
+                mChargingIndicationView.setAlpha(0.8f);
             } else {
-                params.setMargins(0, 0, 0, marginBottom);
+                params.setMargins(0, 0, 0, normalMarginBottom);
+                mChargingIndicationView.setAlpha(1.0f);
             }
+
+            mChargingIndicationView.setLayoutParams(params);
         } else {
             mChargingIndicationView.setVisibility(View.GONE);
         }
