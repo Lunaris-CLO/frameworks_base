@@ -1304,14 +1304,18 @@ public class KeyguardIndicationController {
 
     public void updateChargingIndication(boolean visible) {
         mChargingIndication = visible;
+        updateChargingIndication();
     }
-    
+
     private void updateChargingIndication() {
         if (mChargingIndicationView == null) return;
-        
+
         if (mChargingIndication && mPowerPluggedIn) {
             mChargingIndicationView.setVisibility(View.VISIBLE);
-            mChargingIndicationView.playAnimation();
+
+            if (!mChargingIndicationView.isAnimating()) {
+                mChargingIndicationView.playAnimation();
+            }
 
             ViewGroup.MarginLayoutParams params =
                     (ViewGroup.MarginLayoutParams) mChargingIndicationView.getLayoutParams();
@@ -1331,6 +1335,7 @@ public class KeyguardIndicationController {
 
             mChargingIndicationView.setLayoutParams(params);
         } else {
+            mChargingIndicationView.cancelAnimation();
             mChargingIndicationView.setVisibility(View.GONE);
         }
     }
