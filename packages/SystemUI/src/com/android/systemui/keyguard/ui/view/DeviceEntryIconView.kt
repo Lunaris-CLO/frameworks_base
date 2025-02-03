@@ -143,6 +143,9 @@ constructor(
             context.getDrawable(R.drawable.ic_unlocked)!!,
             R.id.unlocked,
         )
+        LottieCompositionFactory.fromRawRes(mContext, R.raw.udfps_lockscreen_fp).addListener { result ->
+            aodFpDrawable.setComposition(result)
+        }
         // FINGERPRINT
         if (customUdfpsIcon) {
             fingerprintDrawable.setBounds(0, 0, bgView.width, bgView.height)
@@ -154,12 +157,12 @@ constructor(
         } else {
             animatedIconDrawable.addState(
                 getIconState(IconType.FINGERPRINT, false),
-                context.getDrawable(R.drawable.ic_fingerprint)!!,
+                aodFpDrawable,
                 R.id.locked_fp
             )
         }
-
-        // AOD states
+        
+	// AOD states
         // LOCK
         animatedIconDrawable.addState(
             getIconState(IconType.LOCK, true),
@@ -173,9 +176,6 @@ constructor(
             R.id.unlocked_aod,
         )
         // FINGERPRINT
-        LottieCompositionFactory.fromRawRes(mContext, R.raw.udfps_aod_fp).addListener { result ->
-            aodFpDrawable.setComposition(result)
-        }
         animatedIconDrawable.addState(
             getIconState(IconType.FINGERPRINT, true),
             aodFpDrawable,
