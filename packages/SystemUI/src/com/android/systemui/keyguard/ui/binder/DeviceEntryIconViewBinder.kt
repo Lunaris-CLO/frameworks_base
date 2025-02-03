@@ -170,11 +170,7 @@ object DeviceEntryIconViewBinder {
                 }
                 launch("$TAG#viewModel.useBackgroundProtection") {
                     viewModel.useBackgroundProtection.collect { useBackgroundProtection ->
-                        if (shouldUseCustomUdfpsIcon.value && packageInstalled) {
                             bgView.visibility = View.GONE
-                        } else {
-                            bgView.visibility = if (useBackgroundProtection) View.VISIBLE else View.GONE
-                        }
                     }
                 }
                 launch("$TAG#shouldUseCustomUdfpsIcon") {
@@ -218,16 +214,7 @@ object DeviceEntryIconViewBinder {
                         }
                         fgIconView.imageTintList =
                             ColorStateList.valueOf(overrideColor?.toArgb() ?: viewModel.tint)
-                        if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
-                            fgIconView.setPadding(
-                                viewModel.padding,
-                                viewModel.padding,
-                                viewModel.padding,
-                                viewModel.padding,
-                            )
-                        } else {
-                            fgIconView.setPadding(0, 0, 0, 0)
-                        }
+                        fgIconView.setPadding(0, 0, 0, 0)
                     }
                 }
             }
@@ -240,11 +227,7 @@ object DeviceEntryIconViewBinder {
                 }
                 launch("$TAG#bgViewModel.color") {
                     bgViewModel.color.collect { color ->
-                        if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
-                            bgView.imageTintList = ColorStateList.valueOf(color)
-                        } else {
                             bgView.imageTintList = null
-                        }
                     }
                 }
             }

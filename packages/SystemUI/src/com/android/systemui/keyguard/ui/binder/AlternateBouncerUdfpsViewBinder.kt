@@ -102,16 +102,7 @@ object AlternateBouncerUdfpsViewBinder {
                         /* merge */ false
                     )
                     fgIconView.imageTintList = ColorStateList.valueOf(fgViewModel.tint)
-                    if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
-                        fgIconView.setPadding(
-                            fgViewModel.padding,
-                            fgViewModel.padding,
-                            fgViewModel.padding,
-                            fgViewModel.padding,
-                        )
-                    } else {
-                        fgIconView.setPadding(0, 0, 0, 0)
-                    }
+                    fgIconView.setPadding(0, 0, 0, 0)
                 }
             }
         }
@@ -120,14 +111,8 @@ object AlternateBouncerUdfpsViewBinder {
         bgView.repeatWhenAttached {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch("$TAG#viewModel.bgColor") {
-                    if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
-                        viewModel.bgColor.collect { color ->
-                            bgView.imageTintList = ColorStateList.valueOf(color)
-                        }
-                    } else {
-                        viewModel.bgColor.collect { color ->
-                            bgView.imageTintList = null
-                        }
+                    viewModel.bgColor.collect { color ->
+                        bgView.imageTintList = null
                     }
                 }
                 launch("$TAG#viewModel.bgAlpha") {
