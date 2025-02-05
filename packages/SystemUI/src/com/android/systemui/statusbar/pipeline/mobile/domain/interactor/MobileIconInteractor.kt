@@ -602,15 +602,11 @@ class MobileIconInteractorImpl(
     /** Whether or not to show the error state of [SignalDrawable] */
     private val showExclamationMark: StateFlow<Boolean> =
         combine(
-                isDataEnabled,
-                isDataConnected,
-                isConnectionFailed,
+                defaultSubscriptionHasDataEnabled,
+                isDefaultConnectionFailed,
                 isInService,
-                hideNoInternetState
-            ) { isDataEnabled, isDataConnected, isConnectionFailed, isInService,
-                        hideNoInternetState ->
-                !hideNoInternetState && (!isDataEnabled || (isDataConnected && isConnectionFailed)
-                        || !isInService)
+            ) { isDefaultDataEnabled, isDefaultConnectionFailed, isInService ->
+                !isDefaultDataEnabled || isDefaultConnectionFailed || !isInService
             }
             .stateIn(scope, SharingStarted.WhileSubscribed(), true)
 
