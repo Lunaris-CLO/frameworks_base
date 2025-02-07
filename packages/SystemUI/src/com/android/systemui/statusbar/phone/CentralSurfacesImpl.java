@@ -2852,6 +2852,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
                     IdleManager.executeManager();
                 }
             }
+            com.android.systemui.util.ScrimUtils.getInstance(mContext).onScreenStateChange();
         }
 
         @Override
