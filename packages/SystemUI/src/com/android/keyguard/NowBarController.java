@@ -37,7 +37,7 @@ public class NowBarController {
     private final Set<View> mViews = Collections.synchronizedSet(new HashSet<>());
     
     private boolean mEnabled = false;
-    private int mMarginBottom = 130;
+    private int mMarginBottom = 18;
 
     private final ContentObserver contentObserver = new ContentObserver(new Handler()) {
         @Override
@@ -59,7 +59,7 @@ public class NowBarController {
         mMarginBottom = Settings.System.getIntForUser(
             contentResolver,
             "nowbar_margin_bottom",
-            130,
+            18,
             UserHandle.USER_CURRENT
         );
     }
