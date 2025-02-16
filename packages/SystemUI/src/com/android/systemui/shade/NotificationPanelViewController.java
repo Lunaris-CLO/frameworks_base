@@ -956,7 +956,6 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
         mShadeHeaderController = shadeHeaderController;
         mTunerService = tunerService;
         mLayoutInflater = layoutInflater;
-        mTunerService = tunerService;
         mFeatureFlags = featureFlags;
         mAnimateBack = predictiveBackAnimateShade();
         mFalsingCollector = falsingCollector;
