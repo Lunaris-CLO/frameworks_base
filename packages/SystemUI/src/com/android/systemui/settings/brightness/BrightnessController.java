@@ -319,11 +319,14 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
         }
 
         mIcon = control.getIcon();
-        mIcon.setOnClickListener(v -> Settings.System.putIntForUser(mContext.getContentResolver(),
+        mIcon.setOnClickListener(v -> { Settings.System.putIntForUser(mContext.getContentResolver(),
                 Settings.System.SCREEN_BRIGHTNESS_MODE, mAutomatic ?
                     Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL :
                     Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC,
-                UserHandle.USER_CURRENT));
+                UserHandle.USER_CURRENT);
+	com.android.internal.util.tenx.VibrationUtils.triggerVibration(mContext, 5);
+	});
+
 	tunerService.addTunable(this, QS_BRIGHTNESS_SLIDER_HAPTIC);
     }
 
