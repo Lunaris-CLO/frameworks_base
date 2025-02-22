@@ -103,7 +103,7 @@ public final class DropBoxManagerService extends SystemService {
     private static final long ENFORCE_READ_DROPBOX_DATA = 296060945L;
     private static final String TAG = "DropBoxManagerService";
     private static final int DEFAULT_AGE_SECONDS = 3 * 86400;
-    private static final int DEFAULT_MAX_FILES = 1000;
+    private static final int DEFAULT_MAX_FILES = 750;
     private static final int DEFAULT_MAX_FILES_LOWRAM = 300;
     public static final int DEFAULT_QUOTA_KB = Build.IS_USERDEBUG ? 20 * 1024 : 10 * 1024;
     private static final int DEFAULT_QUOTA_PERCENT = 10;
