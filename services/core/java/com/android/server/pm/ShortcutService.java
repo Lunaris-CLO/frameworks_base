@@ -187,7 +187,7 @@ public class ShortcutService extends IShortcutService.Stub {
     static final int DEFAULT_MAX_SHORTCUTS_PER_APP = 100;
 
     @VisibleForTesting
-    static final int DEFAULT_MAX_ICON_DIMENSION_DP = 96;
+    static final int DEFAULT_MAX_ICON_DIMENSION_DP = 72;
 
     @VisibleForTesting
     static final int DEFAULT_MAX_ICON_DIMENSION_LOWRAM_DP = 48;
