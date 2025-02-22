@@ -1306,9 +1306,6 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     Toast.makeText(mContext, "Phone silenced", Toast.LENGTH_SHORT).show();
                 }
                 break;
-            case "flashlight":
-                toggleTorch();
-                break;
             case "qr_scanner":
                 try {
                     String qrScannerComponent = mContext.getResources().getString(
