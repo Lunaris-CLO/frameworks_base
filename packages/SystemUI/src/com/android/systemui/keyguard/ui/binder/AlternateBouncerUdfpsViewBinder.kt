@@ -102,7 +102,16 @@ object AlternateBouncerUdfpsViewBinder {
                         /* merge */ false
                     )
                     fgIconView.imageTintList = ColorStateList.valueOf(fgViewModel.tint)
-                    fgIconView.setPadding(0, 0, 0, 0)
+                    if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
+                        fgIconView.setPadding(
+                            fgViewModel.padding,
+                            fgViewModel.padding,
+                            fgViewModel.padding,
+                            fgViewModel.padding,
+                        )
+                    } else {
+                        fgIconView.setPadding(0, 0, 0, 0)
+                    }
                 }
             }
         }
