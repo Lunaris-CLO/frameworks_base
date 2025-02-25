@@ -214,7 +214,16 @@ object DeviceEntryIconViewBinder {
                         }
                         fgIconView.imageTintList =
                             ColorStateList.valueOf(overrideColor?.toArgb() ?: viewModel.tint)
-                        fgIconView.setPadding(0, 0, 0, 0)
+                        if (!shouldUseCustomUdfpsIcon.value || !packageInstalled) {
+                            fgIconView.setPadding(
+                                viewModel.padding,
+                                viewModel.padding,
+                                viewModel.padding,
+                                viewModel.padding,
+                            )
+                        } else {
+                            fgIconView.setPadding(0, 0, 0, 0)
+                        }
                     }
                 }
             }
