@@ -24,8 +24,11 @@ public class HideDeveloperStatusUtils {
         if (cr == null || packageName == null || packageName.isEmpty() || name == null || name.isEmpty()) {
             return false;
         }
+
+        if (!settingsToHide.contains(name)) return false;
+
         Set<String> apps = getApps(cr);
-        return !apps.isEmpty() && apps.contains(packageName) && settingsToHide.contains(name);
+        return !apps.isEmpty() && apps.contains(packageName);
     }
 
     private static Set<String> getApps(ContentResolver cr) {
