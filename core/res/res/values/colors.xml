@@ -685,4 +685,7 @@
     <!-- Transparent color variants -->
     <color name="system_accent_transparent_background_light">@*android:color/system_accent1_100</color>
     <color name="system_accent_transparent_background_dark">@*android:color/system_accent1_900</color>
+
+     <!-- Toast -->
+    <color name="toast_color_background">@*android:color/system_neutral1_10</color>
 </resources>
