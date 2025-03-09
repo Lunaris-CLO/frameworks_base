@@ -938,7 +938,7 @@ public class BatteryMeterView extends LinearLayout implements DarkReceiver {
         float mainBatteryHeight = batteryHeight * iconScaleFactor;
         float mainBatteryWidth = batteryWidth * iconScaleFactor;
 
-        boolean displayShield = mDisplayShieldEnabled && mIsBatteryDefender && getBatteryStyle() == BATTERY_STYLE_PORTRAIT;
+        boolean displayShield = mDisplayShieldEnabled && mIsBatteryDefender && getBatteryStyle() == BATTERY_STYLE_PORTRAIT && mLevel >= 80;
         float fullBatteryIconHeight =
                 BatterySpecs.getFullBatteryHeight(mainBatteryHeight, displayShield);
         float fullBatteryIconWidth =
