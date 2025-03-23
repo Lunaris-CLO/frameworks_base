@@ -57,8 +57,7 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
     private static final String LS_MEDIA_ART_ENABLED = "ls_media_art_enabled";
     private static final String LS_MEDIA_ART_FILTER = "ls_media_art_filter";
     private static final String LS_MEDIA_ART_FADE_LEVEL = "ls_media_art_fade_level";
-
-    private static final int GRADIENT_BLUR_LEVEL = 200;
+    private static final String LS_MEDIA_ART_BLUR_LEVEL = "ls_media_art_blur_level";
 
     private static MediaArtUtils instance;
     private FrameLayout mLsMediaScrim;
@@ -75,6 +74,7 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
     private int mLsMediaFilter = 0;
     private int mLsMediaFadeLevel = 40;
     private int mPreviousLsMediaFadeLevel = 40;
+    private int mLsMediaBlurLevel = 200;
     private MediaMetadata mPreviousMediaMetadata = null;
     
     private final MediaSessionManagerHelper mMediaSessionManagerHelper;
@@ -110,7 +110,7 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
         // based from IOS lockscreen blur effect (based from glassblur ratio: 128px:4000, 68px(hdpi):2125)
         // this should not result to boxing on non-skia rendering devices since we are using MIRROR tile mode shader
         RenderEffect blurGradient = mLsMediaFilter == 1 ? 
-            RenderEffect.createBlurEffect(GRADIENT_BLUR_LEVEL, GRADIENT_BLUR_LEVEL, Shader.TileMode.MIRROR)
+            RenderEffect.createBlurEffect(mLsMediaBlurLevel, mLsMediaBlurLevel, Shader.TileMode.MIRROR)
             : null;
         if (mLsMediaScrim != null) {
             mLsMediaScrim.post(() -> {
@@ -313,6 +313,10 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
                     Settings.System.getUriFor(LS_MEDIA_ART_FADE_LEVEL), 
                     false, 
                     this);
+            mContext.getContentResolver().registerContentObserver(
+                Settings.System.getUriFor(LS_MEDIA_ART_BLUR_LEVEL),
+                false, 
+                this);
             updateSettings();
         }
         void unobserve() {
@@ -325,6 +329,9 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
                            LS_MEDIA_ART_FILTER, 0);
             mLsMediaFadeLevel = Settings.System.getInt(mContext.getContentResolver(), 
                                LS_MEDIA_ART_FADE_LEVEL, 40);
+            mLsMediaBlurLevel = Settings.System.getInt(mContext.getContentResolver(),
+                               LS_MEDIA_ART_BLUR_LEVEL, 200);
+            mLsMediaBlurLevel = Math.max(0, Math.min(600, mLsMediaBlurLevel));
             setUpMediaFilter();
             updateMediaArtVisibility();
         }
