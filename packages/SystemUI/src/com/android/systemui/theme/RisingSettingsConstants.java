@@ -60,7 +60,8 @@ public class RisingSettingsConstants {
         "lockscreen_widgets_style",
 	    "keyguard_now_bar_enabled",
         "lockscreen_widgets_transparency",
-        "qs_colored_icons"
+        "qs_colored_icons",
+        "ls_media_art_blur_level"
     };
     
     public static final String[] SECURE_SETTINGS_KEYS = {
