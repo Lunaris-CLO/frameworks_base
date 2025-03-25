@@ -17,29 +17,28 @@ package com.android.systemui.util;
 
 import static com.android.systemui.statusbar.StatusBarState.KEYGUARD;
 
-import android.annotation.NonNull;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.Rect;
-import android.graphics.RenderEffect;
-import android.graphics.Shader;
 import android.media.MediaMetadata;
-import android.net.Uri;
 import android.os.Handler;
 import android.provider.Settings;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -59,6 +58,11 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
     private static final String LS_MEDIA_ART_FADE_LEVEL = "ls_media_art_fade_level";
     private static final String LS_MEDIA_ART_BLUR_LEVEL = "ls_media_art_blur_level";
 
+    /*
+     * Filter option mapping now:
+     * 0: none, 1: blur, 2: grayscale, 3: sepia, 4: custom tint,
+     * 5: invert, 6: grayscale blur
+     */
     private static MediaArtUtils instance;
     private FrameLayout mLsMediaScrim;
     private Drawable mDimmingOverlay;
@@ -101,21 +105,73 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
                 MediaArtUtils.this.onDetachedFromWindow();
             }
         };
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
         mLsMediaScrim.setLayoutParams(lp);
         setUpMediaFilter();
     }
     
+    /**
+     * Applies the RenderEffect based on the current filter selection.
+     * For filters that require bitmap-level processing (custom tint) the effect is null.
+     */
     private void setUpMediaFilter() {
-        // based from IOS lockscreen blur effect (based from glassblur ratio: 128px:4000, 68px(hdpi):2125)
-        // this should not result to boxing on non-skia rendering devices since we are using MIRROR tile mode shader
-        RenderEffect blurGradient = mLsMediaFilter == 1 ? 
-            RenderEffect.createBlurEffect(mLsMediaBlurLevel, mLsMediaBlurLevel, Shader.TileMode.MIRROR)
-            : null;
+        RenderEffect effect = null;
+        switch (mLsMediaFilter) {
+            case 1:
+                effect = RenderEffect.createBlurEffect(
+                        mLsMediaBlurLevel, mLsMediaBlurLevel, Shader.TileMode.MIRROR);
+                break;
+            case 2:
+                // Grayscale filter.
+                ColorMatrix grayMatrix = new ColorMatrix();
+                grayMatrix.setSaturation(0);
+                effect = RenderEffect.createColorFilterEffect(
+                        new ColorMatrixColorFilter(grayMatrix));
+                break;
+            case 3:
+                ColorMatrix sepiaMatrix = new ColorMatrix();
+                sepiaMatrix.setSaturation(0);
+                float[] sepia = {
+                    1, 0, 0, 0, 30,
+                    0, 1, 0, 0, 20,
+                    0, 0, 1, 0, -10,
+                    0, 0, 0, 1, 0
+                };
+                sepiaMatrix.postConcat(new ColorMatrix(sepia));
+                effect = RenderEffect.createColorFilterEffect(
+                        new ColorMatrixColorFilter(sepiaMatrix));
+                break;
+            case 4:
+                effect = null;
+                break;
+            case 5:
+                float[] invertMatrix = {
+                    -1, 0, 0, 0, 255,
+                    0, -1, 0, 0, 255,
+                    0, 0, -1, 0, 255,
+                    0, 0, 0, 1, 0
+                };
+                effect = RenderEffect.createColorFilterEffect(
+                        new ColorMatrixColorFilter(new ColorMatrix(invertMatrix)));
+                break;
+            case 6:
+                ColorMatrix grayMatrixChain = new ColorMatrix();
+                grayMatrixChain.setSaturation(0);
+                RenderEffect grayscaleEffect = RenderEffect.createColorFilterEffect(
+                        new ColorMatrixColorFilter(grayMatrixChain));
+                RenderEffect blurEffect = RenderEffect.createBlurEffect(
+                        mLsMediaBlurLevel, mLsMediaBlurLevel, Shader.TileMode.MIRROR);
+                effect = RenderEffect.createChainEffect(blurEffect, grayscaleEffect);
+                break;
+            default:
+                effect = null;
+                break;
+        }
         if (mLsMediaScrim != null) {
-            mLsMediaScrim.post(() -> {
-                mLsMediaScrim.setRenderEffect(blurGradient);
-            });
+            final RenderEffect finalEffect = effect;
+            mLsMediaScrim.post(() -> mLsMediaScrim.setRenderEffect(finalEffect));
         }
     }
 
@@ -204,7 +260,8 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
     }
 
     public Bitmap getResizedBitmap(Bitmap wallpaperBitmap) {
-        Rect displayBounds = mContext.getSystemService(WindowManager.class).getCurrentWindowMetrics().getBounds();
+        Rect displayBounds = mContext.getSystemService(WindowManager.class)
+                .getCurrentWindowMetrics().getBounds();
         float ratioW = displayBounds.width() / (float) wallpaperBitmap.getWidth();
         float ratioH = displayBounds.height() / (float) wallpaperBitmap.getHeight();
         int desiredHeight = Math.round(Math.max(ratioH, ratioW) * wallpaperBitmap.getHeight());
@@ -226,10 +283,8 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
             hideMediaArt();
             return;
         }
-        if (metadata != null && metadata.equals(mPreviousMediaMetadata)) {
-            mLsMediaScrim.post(() -> {
-                updateMediaArtVisibility();
-            });
+        if (metadata.equals(mPreviousMediaMetadata)) {
+            mLsMediaScrim.post(() -> updateMediaArtVisibility());
             return;
         }
         Bitmap bitmap = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
@@ -243,7 +298,11 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
             final Bitmap albumArt = bitmap;
             mExecutor.execute(() -> {
                 Bitmap resizedAlbumArt = getResizedBitmap(albumArt);
-                Drawable bitmapDrawable = new BitmapDrawable(mContext.getResources(), resizedAlbumArt);
+                Bitmap processedAlbumArt = resizedAlbumArt;
+                if (mLsMediaFilter == 4) {
+                    processedAlbumArt = applyCustomTint(resizedAlbumArt);
+                }
+                Drawable bitmapDrawable = new BitmapDrawable(mContext.getResources(), processedAlbumArt);
                 bitmapDrawable.setAlpha(255);
                 final int fadeFilter = ColorUtils.blendARGB(Color.TRANSPARENT, Color.BLACK, mLsMediaFadeLevel / 100f);
                 Bitmap overlayBitmap = Bitmap.createBitmap(albumArt.getWidth(), albumArt.getHeight(), Bitmap.Config.ARGB_8888);
@@ -256,15 +315,11 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
                 LayerDrawable layeredDrawable = new LayerDrawable(layers);
                 currLayeredDrawable = layeredDrawable;
                 mPreviousLsMediaFadeLevel = mLsMediaFadeLevel;
-                mLsMediaScrim.post(() -> {
-                    mLsMediaScrim.setBackground(currLayeredDrawable);
-                });
+                mLsMediaScrim.post(() -> mLsMediaScrim.setBackground(currLayeredDrawable));
             });
             mPreviousMediaMetadata = metadata;
         }
-        mLsMediaScrim.post(() -> {
-            updateMediaArtVisibility();
-        });
+        mLsMediaScrim.post(() -> updateMediaArtVisibility());
     }
 
     public void onDetachedFromWindow() {
@@ -302,35 +357,23 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
         }
         void observe() {
             mContext.getContentResolver().registerContentObserver(
-                    Settings.System.getUriFor(LS_MEDIA_ART_ENABLED), 
-                    false, 
-                    this);
+                    Settings.System.getUriFor(LS_MEDIA_ART_ENABLED), false, this);
             mContext.getContentResolver().registerContentObserver(
-                    Settings.System.getUriFor(LS_MEDIA_ART_FILTER), 
-                    false, 
-                    this);
+                    Settings.System.getUriFor(LS_MEDIA_ART_FILTER), false, this);
             mContext.getContentResolver().registerContentObserver(
-                    Settings.System.getUriFor(LS_MEDIA_ART_FADE_LEVEL), 
-                    false, 
-                    this);
+                    Settings.System.getUriFor(LS_MEDIA_ART_FADE_LEVEL), false, this);
             mContext.getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(LS_MEDIA_ART_BLUR_LEVEL),
-                false, 
-                this);
+                    Settings.System.getUriFor(LS_MEDIA_ART_BLUR_LEVEL), false, this);
             updateSettings();
         }
         void unobserve() {
             mContext.getContentResolver().unregisterContentObserver(this);
         }
         void updateSettings() {
-            mLsMediaEnabled = Settings.System.getInt(mContext.getContentResolver(), 
-                             LS_MEDIA_ART_ENABLED, 0) == 1;
-            mLsMediaFilter = Settings.System.getInt(mContext.getContentResolver(), 
-                           LS_MEDIA_ART_FILTER, 0);
-            mLsMediaFadeLevel = Settings.System.getInt(mContext.getContentResolver(), 
-                               LS_MEDIA_ART_FADE_LEVEL, 40);
-            mLsMediaBlurLevel = Settings.System.getInt(mContext.getContentResolver(),
-                               LS_MEDIA_ART_BLUR_LEVEL, 200);
+            mLsMediaEnabled = Settings.System.getInt(mContext.getContentResolver(), LS_MEDIA_ART_ENABLED, 0) == 1;
+            mLsMediaFilter = Settings.System.getInt(mContext.getContentResolver(), LS_MEDIA_ART_FILTER, 0);
+            mLsMediaFadeLevel = Settings.System.getInt(mContext.getContentResolver(), LS_MEDIA_ART_FADE_LEVEL, 40);
+            mLsMediaBlurLevel = Settings.System.getInt(mContext.getContentResolver(), LS_MEDIA_ART_BLUR_LEVEL, 200);
             mLsMediaBlurLevel = Math.max(0, Math.min(600, mLsMediaBlurLevel));
             setUpMediaFilter();
             updateMediaArtVisibility();
@@ -340,5 +383,21 @@ public class MediaArtUtils implements MediaSessionManagerHelper.MediaMetadataLis
     public void setSubjectAlpha(float subjectAlpha) {
         if (mLsMediaScrim == null) return;
         mLsMediaScrim.post(() -> mLsMediaScrim.setAlpha(subjectAlpha));
+    }
+
+    private Bitmap applyCustomTint(Bitmap bitmap) {
+        Bitmap tintedBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas canvas = new Canvas(tintedBitmap);
+        Paint tintPaint = new Paint();
+        
+        TypedValue typedValue = new TypedValue();
+        mContext.getTheme().resolveAttribute(android.R.attr.colorAccent, typedValue, true);
+        int accentColor = typedValue.data;
+        
+        int tintColor = Color.argb(150, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor));
+        tintPaint.setColor(tintColor);
+        
+        canvas.drawRect(0, 0, tintedBitmap.getWidth(), tintedBitmap.getHeight(), tintPaint);
+        return tintedBitmap;
     }
 }
