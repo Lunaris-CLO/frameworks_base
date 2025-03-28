@@ -7669,7 +7669,15 @@ public final class Settings {
 
 	/**
 	 * Whether to show charging animation
-         * @hide                                                                                                   */                                                                                                       public static final String CHARGING_ANIMATION = "charging_animation";
+         * @hide
+         */ 
+        public static final String CHARGING_ANIMATION = "charging_animation";
+
+        /**
+	 * Whether to show wireless charging animation
+         * @hide
+         */ 
+        public static final String WIRELESS_CHARGING_ANIMATION = "wireless_charging_animation";
 
         /**
          * These are all public system settings
