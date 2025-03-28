@@ -1055,14 +1055,14 @@ public class Notifier {
     }
 
     private void showWirelessChargingStarted(int batteryLevel, @UserIdInt int userId) {
-        final boolean animationEnabled = Settings.System.getIntForUser(mContext.getContentResolver(),
-                Settings.System.CHARGING_ANIMATION, 1, userId) == 1;
+        final boolean wirelessAnimationEnabled = Settings.System.getIntForUser(mContext.getContentResolver(),
+                Settings.System.WIRELESS_CHARGING_ANIMATION, 1, userId) == 1;
 
         // play sounds + haptics
         playChargingStartedFeedback(userId, true /* wireless */);
 
         // show animation
-        if (animationEnabled && mStatusBarManagerInternal != null) {
+        if (wirelessAnimationEnabled && mStatusBarManagerInternal != null) {
             mStatusBarManagerInternal.showChargingAnimation(batteryLevel);
         }
         mSuspendBlocker.release();
