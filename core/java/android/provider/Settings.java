@@ -7184,6 +7184,10 @@ public final class Settings {
          */
         public static final String SHOW_MEDIA_PROGRESS = "show_media_progress";
 
+	/**
+         * @hide
+         */                                                                                             public static final String PROGRESS_BAR_OPACITY = "progress_bar_opacity";
+
         /**
          * Whether edge light is enabled.
          * Default 0
