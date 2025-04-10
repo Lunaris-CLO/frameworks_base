@@ -67,7 +67,8 @@ public class RisingSettingsConstants {
     public static final String[] SECURE_SETTINGS_KEYS = {
         CLOCK_STYLE,
         "peek_display_style",
-        "peek_display_location"
+        "peek_display_location",
+	"clock_text_accent_color"
     };
     
     public static final String[] SYSTEM_SETTINGS_NOTIFY_ONLY_KEYS = {
