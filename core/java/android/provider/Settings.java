@@ -13893,6 +13893,12 @@ public final class Settings {
         public static final String CLOCK_TEXT_ACCENT_COLOR = "clock_text_accent_color";
 
         /**
+         * Lock screen clock text opacity (0-100)
+         * @hide
+         */
+        public static final String CLOCK_TEXT_OPACITY = "clock_text_opacity";
+
+        /**
          * Pulse navbar music visualizer
          * @hide
          */

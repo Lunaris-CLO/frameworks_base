@@ -68,7 +68,8 @@ public class RisingSettingsConstants {
         CLOCK_STYLE,
         "peek_display_style",
         "peek_display_location",
-	"clock_text_accent_color"
+	"clock_text_accent_color",
+	"clock_text_opacity"
     };
     
     public static final String[] SYSTEM_SETTINGS_NOTIFY_ONLY_KEYS = {
