@@ -13887,6 +13887,12 @@ public final class Settings {
         public static final String GAME_OVERLAY = "game_overlay";
 
         /**
+         * Whether to use system accent color for lock screen clock text
+         * @hide
+         */
+        public static final String CLOCK_TEXT_ACCENT_COLOR = "clock_text_accent_color";
+
+        /**
          * Pulse navbar music visualizer
          * @hide
          */
