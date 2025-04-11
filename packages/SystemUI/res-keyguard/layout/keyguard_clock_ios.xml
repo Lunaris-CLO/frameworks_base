@@ -22,12 +22,13 @@
             android:singleLine="true"
             android:tag="text1|nolineheight"
             android:textAlignment="center"
-            android:textColor="@android:color/system_accent1_100"
+            android:textColor="@android:color/white"
             android:textSize="23dp"
             android:textStyle="bold" />
         <TextClock
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:alpha="0.9"
             android:fontFamily="@*android:string/config_clockFontFamily"
             android:format12Hour="hh:mm"
             android:format24Hour="HH:mm"
@@ -35,7 +36,7 @@
             android:singleLine="true"
             android:tag="text1"
             android:textAlignment="center"
-            android:textColor="@android:color/system_accent1_100"
+            android:textColor="@android:color/white"
             android:textSize="110dp"
             android:textStyle="bold" />
 
