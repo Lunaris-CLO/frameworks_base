@@ -339,7 +339,7 @@ public class CentralSurfacesCommandQueueCallbacks implements CommandQueue.Callba
             if (mPanelExpansionInteractor.isFullyCollapsed()) {
                 if (mVibrateOnOpening) {
                     int qsHapticsIntensity = Settings.System.getIntForUser(mContext.getContentResolver(),
-                            "qs_haptics_intensity", 1, UserHandle.USER_CURRENT);
+                            "qs_haptics_intensity", 0, UserHandle.USER_CURRENT);
                     VibrationUtils.triggerVibration(mContext, qsHapticsIntensity);
                 }
                 mShadeController.animateExpandShade();

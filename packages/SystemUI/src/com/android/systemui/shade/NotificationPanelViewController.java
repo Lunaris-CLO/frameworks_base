@@ -5013,7 +5013,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
         public void onTuningChanged(String key, String newValue) {
             switch (key) {
                 case QS_HAPTICS_INTENSITY:
-                    mQsHapticsIntensity = TunerService.parseInteger(newValue, 1);
+                    mQsHapticsIntensity = TunerService.parseInteger(newValue, 0);
                     break;
                 case NOTIFICATION_MATERIAL_DISMISS:
                     mShowDimissButton =
