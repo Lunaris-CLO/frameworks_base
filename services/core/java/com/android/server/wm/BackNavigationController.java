@@ -1142,6 +1142,7 @@ class BackNavigationController {
             }
             mStartingSurfaceTargetMatch = true;
             mOpenAnimAdaptor.reparentWindowlessSurfaceToTarget(reparentTransaction);
+
         }
 
         void clearBackAnimateTarget(boolean cancel) {
@@ -1655,22 +1656,27 @@ class BackNavigationController {
 
             private IBackAnimationFinishedCallback makeAnimationFinishedCallback() {
                 return new IBackAnimationFinishedCallback.Stub() {
-                    @Override
-                    public void onAnimationFinished(boolean triggerBack) {
-                        synchronized (mWindowManagerService.mGlobalLock) {
-                            if (!mComposed) {
-                                // animation was canceled
-                                return;
-                            }
-                            if (!triggerBack) {
-                                clearBackAnimateTarget(true /* cancel */);
-                            } else {
-                                mWaitTransition = true;
-                            }
-                        }
-                        // TODO Add timeout monitor if transition didn't happen
-                    }
-                };
+                   @Override
+			public void onAnimationFinished(boolean triggerBack) {
+			    WindowManagerService.boostPriorityForLockedSection();
+			    try {
+			        synchronized (mWindowManagerService.mGlobalLock) {
+			            if (!mComposed) {
+			                // animation was canceled
+			                return;
+			            }
+			            if (!triggerBack) {
+			                clearBackAnimateTarget(true /* cancel */);
+			            } else {
+			                mWaitTransition = true;
+			            }
+			        }
+			    } finally {
+			        WindowManagerService.resetPriorityAfterLockedSection();
+			        // TODO Add timeout monitor if transition didn't happen
+			    }
+		      }
+		};
             }
         }
     }
@@ -1803,6 +1809,7 @@ class BackNavigationController {
             ProtoLog.d(WM_DEBUG_BACK_PREVIEW, "onBackNavigationDone backType=%s, "
                     + "triggerBack=%b", backType, triggerBack);
 
+            WindowManagerService.boostPriorityForLockedSection();
             synchronized (mWindowManagerService.mGlobalLock) {
                 mNavigationMonitor.stopMonitorForRemote();
                 mBackAnimationInProgress = false;
@@ -1811,21 +1818,27 @@ class BackNavigationController {
                 mPendingAnimation = null;
                 mPendingAnimationBuilder = null;
             }
+            WindowManagerService.resetPriorityAfterLockedSection();
         }
         if (result.getBoolean(BackNavigationInfo.KEY_GESTURE_FINISHED)) {
-            synchronized (mWindowManagerService.mGlobalLock) {
-                final AnimationHandler ah = mAnimationHandler;
-                if (!ah.mComposed || ah.mWaitTransition || ah.mOpenActivities == null
-                        || (ah.mSwitchType != AnimationHandler.TASK_SWITCH
-                        && ah.mSwitchType != AnimationHandler.ACTIVITY_SWITCH)) {
-                    return;
-                }
-                for (int i = mAnimationHandler.mOpenActivities.length - 1; i >= 0; --i) {
-                    final ActivityRecord preDrawActivity = mAnimationHandler.mOpenActivities[i];
-                    if (!preDrawActivity.mLaunchTaskBehind) {
-                        setLaunchBehind(preDrawActivity);
+            WindowManagerService.boostPriorityForLockedSection();
+            try {
+                synchronized (mWindowManagerService.mGlobalLock) {
+                    final AnimationHandler ah = mAnimationHandler;
+                    if (!ah.mComposed || ah.mWaitTransition || ah.mOpenActivities == null
+                            || (ah.mSwitchType != AnimationHandler.TASK_SWITCH
+                            && ah.mSwitchType != AnimationHandler.ACTIVITY_SWITCH)) {
+                        return;
                     }
-                }
+                    for (int i = mAnimationHandler.mOpenActivities.length - 1; i >= 0; --i) {
+                        final ActivityRecord preDrawActivity = mAnimationHandler.mOpenActivities[i];
+                        if (!preDrawActivity.mLaunchTaskBehind) {
+                            setLaunchBehind(preDrawActivity);
+                        }
+                    }
+       	        }
+            } finally {
+                WindowManagerService.resetPriorityAfterLockedSection();
             }
         }
     }
