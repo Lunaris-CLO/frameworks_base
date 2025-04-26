@@ -5938,6 +5938,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
             mKeyguardDelegate.onStartedGoingToSleep(pmSleepReason);
         }
         getPocketModeInstance().onInteractiveChanged(false);
+
+        mHandler.removeCallbacks(mMemoryOpt);
     }
 
     // Called on the PowerManager's Notifier thread.
@@ -5993,9 +5995,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
         }
         EventLogTags.writeScreenToggled(1);
 
-        releaseMemoryAtScreenOn();
-        loadProcessMemory("com.android.systemui");
-        loadProcessMemory("com.android.launcher3");
+        mHandler.removeCallbacks(mMemoryOpt);
+        mHandler.postDelayed(mMemoryOpt, 1250 /* allowance time */);
 
         mIsGoingToSleepDefaultDisplay = false;
         mDefaultDisplayPolicy.setAwake(true);
@@ -6020,6 +6021,15 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
         mCameraGestureTriggered = false;
     }
+
+    private final Runnable mMemoryOpt = new Runnable() {
+        @Override
+        public void run() {
+            releaseMemoryAtScreenOn();
+            loadProcessMemory("com.android.systemui");
+            loadProcessMemory("com.android.launcher3");
+        }
+    };
 
     // Called on the PowerManager's Notifier thread.
     @Override
