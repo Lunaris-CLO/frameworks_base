@@ -74,6 +74,7 @@ import android.os.AsyncTask;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.RemoteException;
 import android.os.ServiceManager;
@@ -492,6 +493,8 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
 
     private final MediaArtUtils mMediaArtUtils;
     private final WallpaperDepthUtils mWallpaperDepthUtils;
+    
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     /** Controller for the Shade. */
     private final ShadeSurface mShadeSurface;
@@ -2865,6 +2868,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
                 }
             }
             com.android.systemui.util.ScrimUtils.getInstance(mContext).onScreenStateChange();
+            mHandler.postDelayed(mSystemUiGcOpt, 1000);
         }
 
         @Override
@@ -2938,6 +2942,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
                                               mLockscreenUserManager.getCurrentUserId()) == 1) {
                 IdleManager.haltManager();
             }
+            mHandler.removeCallbacks(mSystemUiGcOpt);
         }
 
         /**
@@ -3011,6 +3016,16 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
             }
             updateScrimController();
             mBurnInProtectionController.startShiftTimer();
+        }
+    };
+
+    private final Runnable mSystemUiGcOpt = new Runnable() {
+        @Override
+        public void run() {
+            System.gc();
+            System.runFinalization();
+            System.gc();
+            Log.v("GcOpt", "performing garbage collection for SystemUI");
         }
     };
 
