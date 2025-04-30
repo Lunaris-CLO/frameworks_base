@@ -465,10 +465,14 @@ class SystemGesturesPointerEventListener implements PointerEventListener {
         public boolean onScroll(MotionEvent e1, MotionEvent e2,
                                    float distanceX, float distanceY) {
            if (!mScrollFired) {
-               mCallbacks.onScroll(true);
-               mScrollFired = true;
-           }
-           return true;
+                int duration = mOverscroller.getDuration();
+                if (duration > MAX_FLING_TIME_MILLIS) {
+                    duration = MAX_FLING_TIME_MILLIS;
+                }
+            mCallbacks.onScroll(duration);
+            mScrollFired = true;
+        }
+        return true;
         }
     }
 
@@ -478,6 +482,7 @@ class SystemGesturesPointerEventListener implements PointerEventListener {
         void onSwipeFromRight();
         void onSwipeFromLeft();
         void onFling(int durationMs);
+        void onScroll(int durationMs);
         void onVerticalFling(int durationMs);
         void onHorizontalFling(int durationMs);
         void onScroll(boolean started);
