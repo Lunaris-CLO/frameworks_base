@@ -2318,7 +2318,6 @@ public final class GameManagerService extends IGameManagerService.Stub {
             final boolean isNotGame = Arrays.stream(packages).noneMatch(
                     p -> isPackageGame(p, userId));
             synchronized (mUidObserverLock) {
-                setGameAffinity(uid, true);
                 if (isNotGame) {
                     if (disableGameModeWhenAppTop()) {
                         if (!mGameForegroundUids.isEmpty() && mNonGameForegroundUids.isEmpty()) {
@@ -2334,6 +2333,7 @@ public final class GameManagerService extends IGameManagerService.Stub {
                     Slog.v(TAG, "Game power mode ON (first game in foreground)");
                     mPowerManagerInternal.setPowerMode(Mode.GAME, true);
                     releaseMemory();
+                    setGameAffinity(uid);
                 }
                 final boolean isGameDefaultFrameRateDisabled =
                         mSysProps.getBoolean(
@@ -2346,7 +2346,6 @@ public final class GameManagerService extends IGameManagerService.Stub {
 
         private void handleUidMovedOffTop(int uid) {
             synchronized (mUidObserverLock) {
-                setGameAffinity(uid, false);
                 if (mGameForegroundUids.contains(uid)) {
                     mGameForegroundUids.remove(uid);
                     if (mGameForegroundUids.isEmpty() && (!disableGameModeWhenAppTop()
@@ -2360,18 +2359,17 @@ public final class GameManagerService extends IGameManagerService.Stub {
                         Slog.v(TAG, "Game power mode ON (only games in foreground)");
                         mPowerManagerInternal.setPowerMode(Mode.GAME, true);
                         releaseMemory();
+                        setGameAffinity(uid);
                     }
                 }
             }
         }
 
-        private void setGameAffinity(int uid, boolean boosted) {
+        private void setGameAffinity(int uid) {
             Map<String, Integer> packagePidMap = getRunningGamePidsPerPackage(uid);
             if (packagePidMap.isEmpty()) {
-                Slog.v(TAG, "No running game process found for UID=" + uid);
                 return;
             }
-
             for (Map.Entry<String, Integer> entry : packagePidMap.entrySet()) {
                 int pid = entry.getValue();
                 String packageName = entry.getKey();
