@@ -26,6 +26,13 @@
     <!-- Whether device supports an alt. ambient display -->
     <java-symbol type="bool" name="config_alt_ambient_display"/>
 
+    <java-symbol type="string" name="config_batterymeterLandPerimeterPathOneUI7" />
+    <java-symbol type="string" name="config_batterymeterLandFillMaskOneUI7" />
+    <java-symbol type="string" name="config_batterymeterLandBoltPathOneUI7" />
+    <java-symbol type="string" name="config_batterymeterLandPowersavePathOneUI7" />
+    <java-symbol type="string" name="config_batterymeterLandErrorPerimeterPathOneUI7" />
+    <java-symbol type="string" name="config_batterymeterLandLeafPathOneUI7" />
+
     <!-- App lock -->
     <java-symbol type="string" name="unlock_application" />
     <java-symbol type="array" name="config_appLockAllowedSystemApps" />
