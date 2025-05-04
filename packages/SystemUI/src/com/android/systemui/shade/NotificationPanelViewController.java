@@ -4043,6 +4043,9 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
      *                         gesture), we always play haptic.
      */
     private void maybeVibrateOnOpening(boolean openingWithTouch) {
+        if (mPerf != null) {
+            mPerf.perfLockRelease();
+        }
         if (mVibrateOnOpening && mBarState != KEYGUARD && mBarState != SHADE_LOCKED) {
             if (!openingWithTouch || !mHasVibratedOnOpen) {
                 VibrationUtils.triggerVibration(mView.getContext(), mQsHapticsIntensity);
