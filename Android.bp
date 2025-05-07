@@ -269,6 +269,7 @@ java_library {
         "PlatformProperties",
         "vendor.lineage.health-V1-java",
         "SurfaceFlingerProperties",
+        "LineageHealthProperties",
     ],
     sdk_version: "core_platform",
     installable: false,
