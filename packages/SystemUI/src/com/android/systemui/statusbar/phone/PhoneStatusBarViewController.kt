@@ -198,8 +198,18 @@ private constructor(
         val appIcon = mView.findViewById<ImageView?>(R.id.ongoing_action_app_icon)
         val progressBar = mView.findViewById<ProgressBar?>(R.id.app_action_progress)
 
-        return if (chip != null && appIcon != null && progressBar != null) {
-            OnGoingActionProgressGroup(chip, appIcon, progressBar)
+        val chipCompact = mView.findViewById<View?>(R.id.ongoing_progress_chip_compact)
+        val appIconCompact = mView.findViewById<ImageView?>(R.id.ongoing_action_app_icon_compact)
+        val progressBarCompact = mView.findViewById<ProgressBar?>(R.id.circular_progress)
+
+        return if (
+            chip != null && appIcon != null && progressBar != null &&
+            chipCompact != null && appIconCompact != null && progressBarCompact != null
+        ) {
+            OnGoingActionProgressGroup(
+                chip, appIcon, progressBar,
+                chipCompact, appIconCompact, progressBarCompact
+            )
         } else {
             null // Return null if any view is missing
         }
