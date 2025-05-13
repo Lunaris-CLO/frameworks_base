@@ -21632,10 +21632,6 @@ public class ActivityManagerService extends IActivityManager.Stub
             ArrayList<ProcessRecord> processList = 
                 (ArrayList<ProcessRecord>) mProcessList.getLruProcessesLOSP().clone();
 
-            ArrayList<ProcessRecord> runningProcesses = getRunningProcesses();
-
-            processList.addAll(runningProcesses);
-
             ArrayList<ProcessToKill> toKill = new ArrayList<>();
 
             for (ProcessRecord record : processList) {
@@ -21651,9 +21647,6 @@ public class ActivityManagerService extends IActivityManager.Stub
 
             int killedCount = 0;
             for (ProcessToKill info : toKill) {
-                if (info.record != null && isAppFreezerEnabled()) {
-                    mOomAdjuster.mCachedAppOptimizer.freezeAppAsyncImmediateLSP(info.record);
-                }
                 Process.killProcess(info.pid);
                 killedCount++;
                 if (killedCount >= maxKillCount) return;
@@ -21661,20 +21654,6 @@ public class ActivityManagerService extends IActivityManager.Stub
 
         } catch (Exception e) {
         }
-    }
-
-    private ArrayList<ProcessRecord> getRunningProcesses() {
-        ArrayList<ProcessRecord> runningProcesses = new ArrayList<>();
-        List<ActivityManager.RunningAppProcessInfo> runningAppProcesses = getRunningAppProcesses();
-        for (ActivityManager.RunningAppProcessInfo runningAppProcess : runningAppProcesses) {
-            String processName = runningAppProcess.processName;
-            String packageName = processName.split(":")[0];
-            ProcessRecord processRecord = getProcessRecord(packageName);
-            if (processRecord != null) {
-                runningProcesses.add(processRecord);
-            }
-        }
-        return runningProcesses;
     }
 
     public class ProcessComparator implements Comparator<ProcessToKill> {
