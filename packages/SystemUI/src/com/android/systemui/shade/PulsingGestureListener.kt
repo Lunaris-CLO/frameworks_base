@@ -34,6 +34,7 @@ import com.android.systemui.power.domain.interactor.PowerInteractor
 import com.android.systemui.settings.UserTracker
 import com.android.systemui.tuner.TunerService
 import com.android.systemui.tuner.TunerService.Tunable
+import com.android.systemui.util.TapPositionUtil
 import java.io.PrintWriter
 import javax.inject.Inject
 
@@ -94,6 +95,7 @@ class PulsingGestureListener @Inject constructor(
             if (proximityIsNotNear && isNotAFalseTap) {
                 shadeLogger.d("Single tap handled, requesting centralSurfaces.wakeUpIfDozing")
                 dozeInteractor.setLastTapToWakePosition(Point(e.x.toInt(), e.y.toInt()))
+                TapPositionUtil.INSTANCE().setTapPos(e.x.toInt(), e.y.toInt())
                 powerInteractor.wakeUpIfDozing("PULSING_SINGLE_TAP", PowerManager.WAKE_REASON_TAP)
             }
             return true
@@ -107,6 +109,10 @@ class PulsingGestureListener @Inject constructor(
      * motion events for a double tap.
      */
     override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+        TapPositionUtil.INSTANCE().setTapPos(
+            e.rawX.toInt(), 
+            e.rawY.toInt()
+        )
         // React to the [MotionEvent.ACTION_UP] event after double tap is detected. Falsing
         // checks MUST be on the ACTION_UP event.
         if (e.actionMasked == MotionEvent.ACTION_UP &&
