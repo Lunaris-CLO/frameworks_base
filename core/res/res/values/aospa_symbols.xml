@@ -160,4 +160,8 @@
     <!-- USB -->
     <java-symbol type="string" name="config_usbFunctionActivity" />
 
+    <!-- Expose aux camera to other packages -->
+    <java-symbol type="string" name="oplus_camera_aux_packages" />
+    <java-symbol type="string" name="oplus_camera_aux_packages_startwith" />
+
 </resources>
