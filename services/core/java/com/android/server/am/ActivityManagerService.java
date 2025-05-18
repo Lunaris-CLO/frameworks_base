@@ -21597,20 +21597,6 @@ public class ActivityManagerService extends IActivityManager.Stub
                 info.uid, info.packageName) != AppOpsManager.MODE_ALLOWED;
     }
 
-    @Override
-    public void loadProcessMemory(String packageName) {
-        synchronized (mProcLock) {
-            ProcessRecord proc = getProcessRecord(packageName);
-            if (proc != null) {
-                mOomAdjuster.mCachedAppOptimizer.compactApp(
-                        proc,
-                        CachedAppOptimizer.CompactProfile.SOME,
-                        CachedAppOptimizer.CompactSource.SHELL,
-                        true);
-            }
-        }
-    }
-
     public ProcessRecord getProcessRecord(String str) {
         ProcessRecord processRecordLocked = null;
         synchronized (mProcLock) {
