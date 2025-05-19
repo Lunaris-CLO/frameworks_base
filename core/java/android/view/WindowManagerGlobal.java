@@ -586,7 +586,9 @@ public final class WindowManagerGlobal {
         ViewRootImpl root = mRoots.get(index);
         View view = root.getView();
 
-        root.getImeFocusController().onWindowDismissed();
+        if (root != null) {
+            root.getImeFocusController().onWindowDismissed();
+        }
         boolean deferred = root.die(immediate);
         if (view != null) {
             view.assignParent(null);
