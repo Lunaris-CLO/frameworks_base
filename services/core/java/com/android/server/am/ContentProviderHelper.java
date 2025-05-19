@@ -1437,7 +1437,7 @@ public class ContentProviderHelper {
                                     }
                                 }
                             }
-                        } catch (RemoteException|SecurityException ignored) {
+                        } catch (RemoteException ignored) {
                         }
                     });
                 }
