@@ -35,7 +35,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <limits>
 #include <memory>
 #include <string>
@@ -1159,8 +1158,6 @@ jboolean android_os_Process_parseProcLineArray(JNIEnv* env, jobject clazz,
                 }
             }
             if ((mode&PROC_OUT_STRING) != 0 && di < NS) {
-                std::replace_if(buffer+start, buffer+end,
-                                [](unsigned char c){ return !std::isprint(c); }, '?');
                 jstring str = env->NewStringUTF(buffer+start);
                 env->SetObjectArrayElement(outStrings, di, str);
             }
