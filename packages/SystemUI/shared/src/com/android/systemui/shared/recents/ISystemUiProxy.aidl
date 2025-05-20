@@ -170,5 +170,7 @@ interface ISystemUiProxy {
      */
     oneway void toggleQuickSettingsPanel() = 56;
 
-    // Next id = 57
+    oneway void notifyGoingToSleepByDoubleClick(int x, int y) = 57;
+
+    // Next id = 58
 }
