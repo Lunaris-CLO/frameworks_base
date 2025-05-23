@@ -7206,6 +7206,11 @@ public final class Settings {
         public static final String PROGRESS_BAR_OPACITY = "progress_bar_opacity";
 
         /**
+         * @hide
+         */
+        public static final String SCREEN_ANIMATION_ENABLED = "screen_animation_enabled";
+
+        /**
          * Whether edge light is enabled.
          * Default 0
          * @hide
