@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@*android:string/config_clockFontFamily"
                     android:text="\u003Cstring\u003E"
-                    android:textColor="#3DDB86"
+                    android:textColor="#FF3DDB86"
                     android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -162,7 +162,7 @@
                     android:format12Hour="hh:mm"
                     android:format24Hour="kk:mm"
                     android:letterSpacing="0.03"
-                    android:textColor="#3DDB86"
+                    android:textColor="#FF3DDB86"
                     android:textSize="16sp" />
 
                 <TextView
@@ -203,7 +203,7 @@
                     android:gravity="center"
                     android:letterSpacing="0.3"
                     android:textAllCaps="true"
-                    android:textColor="#3DDB86"
+                    android:textColor="#FF3DDB86"
                     android:textSize="16sp" />
 
                 <TextView
@@ -240,7 +240,7 @@
                     android:fontFamily="@*android:string/config_clockFontFamily"
                     android:format12Hour="yyyy.MM.dd"
                     android:format24Hour="yyyy.MM.dd"
-                    android:textColor="#0040ff"
+                    android:textColor="#FF0040ff"
                     android:letterSpacing="0.03"
                     android:singleLine="true"
                     android:textSize="16sp" />
@@ -281,7 +281,7 @@
                     android:format24Hour="MMMM"
                     android:gravity="center"
                     android:letterSpacing="0.3"
-                    android:textColor="#ff0000"
+                    android:textColor="#FFff0000"
                     android:singleLine="true"
                     android:textAllCaps="true"
                     android:textSize="16sp" />
@@ -320,7 +320,7 @@
                     android:fontFamily="@*android:string/config_clockFontFamily"
                     android:gravity="center"
                     android:letterSpacing="0.3"
-                    android:textColor="#ff0000"
+                    android:textColor="#FFff0000"
                     android:singleLine="true"
                     android:textAllCaps="true"
                     android:textSize="16sp"
