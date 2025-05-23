@@ -276,4 +276,8 @@
     <!-- Id for the udfps accessibility overlay -->
     <item type="id" name="udfps_accessibility_overlay" />
     <item type="id" name="udfps_accessibility_overlay_top_guideline" />
+
+    <!-- Clock face -->
+    <item type="id" name="original_text_color" />
+
 </resources>
