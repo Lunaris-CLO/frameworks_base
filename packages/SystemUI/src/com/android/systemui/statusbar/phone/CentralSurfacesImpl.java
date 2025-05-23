@@ -970,9 +970,10 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
         }
         mMediaArtUtils = MediaArtUtils.getInstance(mContext);
         mWallpaperDepthUtils = WallpaperDepthUtils.getInstance(mContext);
-        ScreenAnimationController.INSTANCE().init(
-            new AmbientDisplayConfiguration(mContext), 
-            (DisplayManager) context.getSystemService("display"));
+        ScreenAnimationController.INSTANCE().init(mContext,
+            new AmbientDisplayConfiguration(mContext),
+            (DisplayManager) mContext.getSystemService("display")
+        );
     }
 
     private void initBubbles(Bubbles bubbles) {
