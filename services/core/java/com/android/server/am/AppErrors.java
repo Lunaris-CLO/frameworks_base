@@ -1100,6 +1100,8 @@ class AppErrors {
     void handleShowAnrUi(Message msg) {
         List<VersionedPackage> packageList = null;
         boolean doKill = false;
+        boolean isSysUi = false;
+        boolean isSysUiSubprocess = false;
         AppNotRespondingDialog.Data data = (AppNotRespondingDialog.Data) msg.obj;
         final ProcessRecord proc = data.proc;
         if (proc == null) {
@@ -1122,7 +1124,11 @@ class AppErrors {
             boolean showBackground = Settings.Secure.getIntForUser(mContext.getContentResolver(),
                     Settings.Secure.ANR_SHOW_BACKGROUND, 0,
                     mService.mUserController.getCurrentUserId()) != 0;
-            if (mService.mAtmInternal.canShowErrorDialogs() || showBackground) {
+            isSysUi = proc.info.packageName.equals("com.android.systemui");
+            isSysUiSubprocess = isSysUi
+                    && proc.processName != null
+                    && proc.processName.contains(":");
+            if (!isSysUi && (mService.mAtmInternal.canShowErrorDialogs() || showBackground)) {
                 AnrController anrController = errState.getDialogController().getAnrController();
                 if (anrController == null) {
                     errState.getDialogController().showAnrDialogs(data);
@@ -1147,7 +1153,13 @@ class AppErrors {
                 MetricsLogger.action(mContext, MetricsProto.MetricsEvent.ACTION_APP_ANR,
                         AppNotRespondingDialog.CANT_SHOW);
                 // Just kill the app if there is no dialog to be shown.
-                doKill = true;
+                doKill = !isSysUi;
+            }
+        }
+        if (isSysUiSubprocess && proc.mOptRecord.isFrozen()) {
+            try {
+                Process.setProcessFrozen(proc.getPid(), proc.info.uid, false);
+            } catch (Exception e) {
             }
         }
         if (doKill) {
