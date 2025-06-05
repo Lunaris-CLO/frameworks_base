@@ -660,7 +660,7 @@ public class ProcessFreezerManager {
         }
     }
 
-    private void unFreezeProcess(ProcessRecord app) {
+    public void unFreezeProcess(ProcessRecord app) {
         final ProcessCachedOptimizerRecord opt = app.mOptRecord;
         final ProcessStateRecord state = app.mState;
         int pid = app.getPid();
@@ -729,7 +729,7 @@ public class ProcessFreezerManager {
         }
     }
 
-    private boolean freezeProcess(ProcessRecord app) {
+    public boolean freezeProcess(ProcessRecord app) {
         final ProcessCachedOptimizerRecord opt = app.mOptRecord;
         final ProcessStateRecord state = app.mState;
         final ProcessServiceRecord psr = app.mServices;
