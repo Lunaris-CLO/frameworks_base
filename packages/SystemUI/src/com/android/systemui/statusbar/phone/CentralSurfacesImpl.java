@@ -2887,6 +2887,8 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
                         () -> mCommandQueueCallbacks.onEmergencyActionLaunchGestureDetected());
             }
             updateIsKeyguard();
+            // make sure we do garbage collection at screen off but delay it to avoid black wallpaper
+            mHandler.postDelayed(mSystemUiGcOpt, 5000);
         }
 
         @Override
@@ -2934,8 +2936,6 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
                 }
             }
             com.android.systemui.util.ScrimUtils.getInstance(mContext).onScreenStateChange();
-            // make sure we do garbage collection at screen off but delay it to avoid black wallpaper
-            mHandler.postDelayed(mSystemUiGcOpt, 4000);
         }
 
         @Override
