@@ -412,7 +412,7 @@ public class ImageHelper {
     }
 
     public static Bitmap getCompressedBitmap(String imagePath) {
-        float maxHeight = 1920.0f;
+        float maxHeight = 2412.0f;
         float maxWidth = 1080.0f;
         Bitmap scaledBitmap = null;
         Bitmap bmp = null;
