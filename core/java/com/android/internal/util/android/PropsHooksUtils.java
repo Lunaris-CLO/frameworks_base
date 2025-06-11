@@ -31,6 +31,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.android.internal.util.neoteric.KeyProviderManager;
+
 public class PropsHooksUtils {
 
     private static final String TAG = PropsHooksUtils.class.getSimpleName();
@@ -300,6 +302,11 @@ public class PropsHooksUtils {
     }
 
     public static void onEngineGetCertificateChain() {
+        // If a keybox is found, don't block key attestation
+        if (KeyProviderManager.isKeyboxAvailable()) {
+                dlog("Key attestation blocking is disabled because a keybox is defined to spoof");
+                return;
+        }
         if (!SystemProperties.getBoolean(SPOOF_PIXEL_GMS, true)) return;
         // Check stack for SafetyNet or Play Integrity
         if (isCallerSafetyNet()) {
