@@ -1359,7 +1359,7 @@ public class OomAdjuster {
         long serviceLastActivity = 0;
         int numBServices = 0;
 
-        boolean proactiveKillsEnabled = android.os.SystemProperties.getBoolean("ro.sys.axion_is_modern_kernel", true);
+        boolean proactiveKillsEnabled = android.os.SystemProperties.getBoolean("ro.sys.axion_is_modern_kernel", false);
         double lowSwapThresholdPercent = mConstants.LOW_SWAP_THRESHOLD_PERCENT;
         double freeSwapPercent =  proactiveKillsEnabled ? getFreeSwapPercent() : 1.00;
         ProcessRecord lruCachedApp = null;
