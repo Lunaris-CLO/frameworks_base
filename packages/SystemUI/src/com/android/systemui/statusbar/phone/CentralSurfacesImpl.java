@@ -2749,66 +2749,64 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
         }
         updateRevealEffectEx(wakingUp);
     }
-    
+
     public void updateRevealEffectEx(boolean wakingUp) {
         int lastWakeReason = mWakefulnessLifecycle.getLastWakeReason();
         int lastSleepReason = mWakefulnessLifecycle.getLastSleepReason();
-        boolean wakingUpFromBiometric = false;
         final boolean wakingUpFromPowerButton = wakingUp
                 && lastWakeReason == PowerManager.WAKE_REASON_POWER_BUTTON;
         final boolean sleepingFromPowerButton = !wakingUp
                 && lastSleepReason
                 == PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON;
-        final boolean sleepingFromApplication = !wakingUp 
-                && lastSleepReason
-                == PowerManager.GO_TO_SLEEP_REASON_APPLICATION;
-        final CircleReveal tapLightReveal = getTapLightRevealEffect();
         if (wakingUpFromPowerButton || sleepingFromPowerButton) {
             mLightRevealScrim.setRevealEffect(mPowerButtonReveal);
-        } else if (sleepingFromApplication) {
-            Point tapPos = TapPositionUtil.INSTANCE().getTapPos();
-            mLightRevealScrim.setRevealEffect(
-                tapPos == null 
-                ? mPowerButtonReveal
-                : new PowerButtonReveal(tapPos.y));
         } else if (!wakingUp) {
-            mLightRevealScrim.setRevealEffect(LiftReveal.INSTANCE);
+            CircleReveal sleepTapReveal = getTapLightRevealEffect(false);
+            if (lastSleepReason == PowerManager.GO_TO_SLEEP_REASON_MIN 
+                    && sleepTapReveal != null) {
+                mLightRevealScrim.setRevealEffect(sleepTapReveal);
+            } else {
+                mLightRevealScrim.setRevealEffect(LiftReveal.INSTANCE);
+            }
             if (lastSleepReason == PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON) {
                 mIsPressSleepButton = true;
             }
         } else if (lastWakeReason == PowerManager.WAKE_REASON_TAP) {
+            CircleReveal wakeTapReveal = getTapLightRevealEffect(true);
             mLightRevealScrim.setRevealEffect(
-                tapLightReveal == null 
-                ? mPowerButtonReveal
-                : tapLightReveal);
+                wakeTapReveal == null ? LiftReveal.INSTANCE : wakeTapReveal);
         } else if (lastWakeReason == PowerManager.WAKE_REASON_CAMERA_LAUNCH) {
             mLightRevealScrim.setRevealEffect(mPowerButtonReveal);
         } else if (lastWakeReason == PowerManager.WAKE_REASON_BIOMETRIC) {
-            wakingUpFromBiometric = true;
-            mLightRevealScrim.setRevealEffect(LiftReveal.INSTANCE);
+            FingerprintManager fpm = mFingerprintManager.get();
+            final boolean isSfps = fpm != null && fpm.isPowerbuttonFps();
+            mLightRevealScrim.setRevealEffect(
+                isSfps ? mPowerButtonReveal : LiftReveal.INSTANCE);
         } else {
             mLightRevealScrim.setRevealEffect(LiftReveal.INSTANCE);
         }
-        if ((wakingUp || (!mPanelExpandedWhenScreenOff && !mLandscapeWhenScreenOff)) && !wakingUpFromBiometric) {
+        if (wakingUp || (!mPanelExpandedWhenScreenOff && !mLandscapeWhenScreenOff)) {
             mLightRevealScrim.setRevealAmount(1.0f - mStatusBarStateController.getDozeAmount());
         }
         mDozeParameters.updateControlScreenOff();
     }
 
-    private CircleReveal getTapLightRevealEffect() {
-        Point tapPos = TapPositionUtil.INSTANCE().getTapPos();
-        if (tapPos == null) {
+    private CircleReveal getTapLightRevealEffect(boolean wakingUp) {
+        int x;
+        int y;
+        Point mTapPos = TapPositionUtil.INSTANCE().getTapPos();
+
+        if (mTapPos != null) {
+            x = mTapPos.x;
+            y = mTapPos.y;
+        } else {
             return null;
         }
-
-        int x = tapPos.x;
-        int y = tapPos.y;
 
         int maxRadius = Math.max(
             Math.max(x, mDisplayMetrics.widthPixels - x),
             Math.max(y, mDisplayMetrics.heightPixels - y)
         );
-
         return new CircleReveal(x, y, 0, maxRadius);
     }
 
@@ -3829,5 +3827,12 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     @Override
     public void wakeUpDeviceifDozing() {
         mPowerInteractor.wakeUpIfDozing("AMBIENT MUSIC", PowerManager.WAKE_REASON_GESTURE);
+    }
+
+    @Override
+    public void unlockedScreenOffAnimationCancel() {
+        if (mState == StatusBarState.KEYGUARD) {
+            mShadeSurface.cancelPendingCollapse();
+        }
     }
 }
