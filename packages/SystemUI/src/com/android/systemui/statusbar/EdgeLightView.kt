@@ -180,7 +180,11 @@ class EdgeLightView @JvmOverloads constructor(
     }
 
     private fun drawFullEdgeLight(canvas: Canvas) {
-        val cornerRadius = ScreenDecorationsUtils.getWindowCornerRadius(context).toFloat()
+        // Use custom dimension resource from SystemUI
+        val cornerRadius = context.resources.getDimensionPixelSize(
+            com.android.systemui.R.dimen.config_rounded_mask_size
+        ).toFloat()
+        
         val rect = android.graphics.RectF(
             edgeLightPaint.strokeWidth / 2,
             edgeLightPaint.strokeWidth / 2,
