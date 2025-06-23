@@ -31,8 +31,7 @@ public class BoostFrameworkService extends IBoostFramework.Stub {
     private static final long ANIMATION_BOOST_ON = 0L;
     private static final long ANIMATION_BOOST_OFF = -1L;
 
-    private final boolean useFifoUiScheduling =
-            SystemProperties.getBoolean("ro.sys.axion_is_modern_kernel", false);
+    private final boolean useFifoUiScheduling = true;
 
     @Override
     public void animationBoost(int tid, long boost) throws RemoteException {
